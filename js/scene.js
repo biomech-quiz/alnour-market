@@ -9,7 +9,7 @@
   if (!host) return;
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { document.body.classList.add('no-3d'); return; }
+  if (reduce || window.innerWidth < 640) { document.body.classList.add('no-3d'); return; }
 
   var THREE_URL = new URL('js/vendor/three.module.js', document.baseURI).href;
 
@@ -88,15 +88,16 @@
 
     /* حلقة ذهبية بتمثل رفّ السوق */
     var ring = new THREE.Mesh(
-      new THREE.TorusGeometry(3.05, 0.018, 8, 120),
+      new THREE.TorusGeometry(3.0, 0.016, 8, 96, Math.PI * 1.25),
       new THREE.MeshBasicMaterial({ color: 0xE9C46A, transparent: true, opacity: 0.55 })
     );
-    ring.rotation.x = Math.PI / 2.1;
+    ring.rotation.x = Math.PI / 2.35;
+    ring.rotation.z = -0.12;
     group.add(ring);
 
     var ids = ['milk', 'tomatoes', 'dates', 'rice-5', 'oil-1', 'cheese', 'water', 'chips', 'eggs', 'tea'];
     var items = ids.map(function (id) { return productById(id); }).filter(Boolean);
-    var geo = new THREE.PlaneGeometry(1.5, 1.5);
+    var geo = new THREE.PlaneGeometry(1.34, 1.34);
     var textures = await Promise.all(items.map(function (p) { return tileTexture(THREE, p.img, 320); }));
 
     var tiles = [];
@@ -170,20 +171,26 @@
       cur.ring = (cur.ring === undefined ? state.ring : cur.ring + (state.ring - cur.ring) * ease);
       cur.side = (cur.side === undefined ? state.side : cur.side + (state.side - cur.side) * ease);
 
+      /* ترتيب مقصود: قطعة وسطى كبيرة في المقدمة، وجناحين بيرجعوا لورا وبيصغروا */
+      var n = tiles.length;
       tiles.forEach(function (m) {
-        var i = m.userData.i, n = m.userData.n;
-        var a = (i / n) * Math.PI * 2 + spin;
-        m.position.x = Math.sin(a) * cur.radius;
-        m.position.z = Math.cos(a) * cur.radius * 0.55;
-        m.position.y = Math.sin(a * 2 + m.userData.phase) * cur.ySpan * 0.5;
-        m.rotation.y = -a + Math.PI / 2;
-        m.rotation.x = cur.tilt;
-        m.scale.setScalar(cur.scale);
-        var base = isMobile() ? 0.5 : 1;
-        m.material.opacity = state.act >= 4 ? Math.max(0, 1 - (state.act - 3) * 0.6) * base : base;
+        var i = m.userData.i;
+        var t = (n > 1 ? (i / (n - 1)) - 0.5 : 0);            /* -0.5 .. 0.5 */
+        var at = Math.abs(t);
+        var a = t * 2.35 + spin * 0.05;
+        var R = 2.0 + at * 3.0;
+        m.position.x = Math.sin(a) * R;
+        m.position.z = -at * 1.5 - Math.cos(a) * 0.4;
+        m.position.y = -at * cur.ySpan * 1.15 + (0.5 - at) * cur.ySpan * 0.4;
+        m.rotation.y = -a * 0.42;
+        m.rotation.x = cur.tilt * 0.6;
+        var depth = 1.16 - at * 0.5;                          /* الوسط أكبر */
+        m.scale.setScalar(cur.scale * depth);
+        m.renderOrder = Math.round((1 - at) * 100);
+        m.material.opacity = state.act >= 4 ? Math.max(0, 1 - (state.act - 3) * 0.6) : 1;
       });
 
-      ring.rotation.z = spin * 0.5;
+      ring.rotation.z = -0.12 + spin * 0.06;
       ring.scale.setScalar(Math.max(0.001, cur.scale));
       ring.material.opacity = cur.ring;
 
