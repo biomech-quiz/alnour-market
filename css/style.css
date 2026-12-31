@@ -535,3 +535,6 @@ ul{margin:0;padding:0;list-style:none}
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
   .reveal{opacity:1;transform:none}
 }
+
+/* فاصل سطر بيانات المنتج */
+.pdp-meta .meta-sep{margin-inline:7px;opacity:.5}
