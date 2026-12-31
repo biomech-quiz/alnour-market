@@ -330,3 +330,16 @@ body[data-page="home"] .footer{margin-top:0}
 
 /* شريط السلة السفلي مش جزء من العرض */
 body[data-page="home"] .sticky-bar{display:none}
+
+/* ===== غلاف الموبايل: صورة كاملة بغسيل أخضر بدل مشهد 3D ===== */
+@media (max-width:639px){
+  .act-hero{
+    background-image:
+      linear-gradient(180deg,rgba(8,42,32,.94) 0%,rgba(9,48,37,.86) 46%,rgba(11,59,46,.97) 78%,#0B3B2E 100%),
+      url("../img/dates.jpg");
+    background-size:cover,cover;
+    background-position:50% 50%,50% 32%;
+    background-repeat:no-repeat;
+  }
+  .hero-inner{position:relative;z-index:2}
+}
