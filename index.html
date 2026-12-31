@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>النور ماركت — بقالة البيت توصلك نفس اليوم | العريش</title>
+<meta name="description" content="النور ماركت، سوبر ماركت في العريش. خضار طازة، ألبان، وبقالة بأسعار الفرع نفسها، وتوصيل لباب البيت. اختار من الرف واطلب على واتساب.">
+<meta name="theme-color" content="#0B3B2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230B3B2E'/%3E%3Crect x='15' y='19' width='18' height='18' rx='4' fill='%23E9C46A'/%3E%3Cpath d='M24 23c2.6 2.6 2.6 5.4 0 8-2.6-2.6-2.6-5.4 0-8z' fill='%230B3B2E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pres.css">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<div id="site-header"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<nav class="rail" aria-label="أقسام الصفحة">
+  <a href="#act-0" data-dot="0" aria-label="البداية"></a>
+  <a href="#act-1" data-dot="1" aria-label="طازج"></a>
+  <a href="#act-2" data-dot="2" aria-label="الأقسام"></a>
+  <a href="#act-3" data-dot="3" aria-label="الطلب"></a>
+  <a href="#act-4" data-dot="4" aria-label="الرف"></a>
+  <a href="#act-5" data-dot="5" aria-label="الفرع"></a>
+</nav>
+
+<main id="main">
+
+  <!-- ============ 0 · الغلاف ============ -->
+  <section class="act act-hero" id="act-0" data-act="0">
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="kicker reveal"><span class="k-line"></span>النور ماركت · العريش</p>
+      <h1 class="display hero-title">
+        <span class="line"><span>من السوق</span></span>
+        <span class="line"><span>لباب البيت</span></span>
+      </h1>
+      <p class="lead reveal">خضار بتتقطف الصبح، ألبان، وبقالة جافة بأسعار الفرع نفسها. تختار من الرف، تبعت الطلب على واتساب، ويوصلك في نفس اليوم.</p>
+      <div class="hero-cta reveal">
+        <a class="btn btn-accent" href="#act-4">شوف الرف</a>
+        <a class="btn btn-line" href="https://wa.me/201000000000" target="_blank" rel="noopener">اطلب على واتساب</a>
+      </div>
+      <div class="hero-meta reveal">
+        <span>توصيل نفس اليوم</span><span class="sep"></span>
+        <span>دفع عند الاستلام</span><span class="sep"></span>
+        <span>توصيل مجاني فوق 300 ج.م</span>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#act-1" aria-label="انزل للأسفل"><span></span>انزل</a>
+  </section>
+
+  <!-- ============ 1 · طازج (مثبّت) ============ -->
+  <section class="act act-pin act-fresh" id="act-1" data-act="1">
+    <div class="pin">
+      <div class="pin-grid wrap">
+        <div class="pin-media">
+          <img src="img/tomatoes.jpg" alt="طماطم بلدي طازة" loading="eager">
+          <span class="pin-tag">طماطم بلدي · 11.25 ج.م / كجم</span>
+        </div>
+        <div class="pin-copy">
+          <p class="kicker">01 — طازج</p>
+          <h2 class="display">
+            <span class="mask"><span>بتتقطف الصبح</span></span>
+            <span class="mask"><span>وتوصلك قبل الغدا</span></span>
+          </h2>
+          <p class="body">الخضار والفاكهة بتوصل الفرع كل يوم قبل ما يفتح. اللي مش طازة النهاردة مش بيتعرض للبيع، بنشيله من الرف على طول.</p>
+          <ul class="fresh-list">
+            <li><b>11.25</b> ج.م <span>طماطم بلدي / كجم</span></li>
+            <li><b>154.99</b> ج.م <span>بيض أبيض / 30 بيضة</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 · الأقسام (تمرير أفقي مثبّت) ============ -->
+  <section class="act act-pin act-cats" id="act-2" data-act="2">
+    <div class="pin">
+      <div class="cats-head wrap">
+        <p class="kicker">02 — الأقسام</p>
+        <h2 class="display">خمسة أقسام، رف واحد</h2>
+      </div>
+      <div class="cats-viewport">
+        <div class="cats-track" id="cats-track"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · الطلب ============ -->
+  <section class="act act-steps" id="act-3" data-act="3">
+    <div class="wrap">
+      <p class="kicker">03 — الطلب</p>
+      <h2 class="display steps-title">تلات خطوات<br>والباقي علينا</h2>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-n">1</span>
+          <h3>اختار من الرف</h3>
+          <p>افتح الرف أو قسم معيّن، وضيف اللي محتاجه للسلة. الأسعار اللي على الرف هي اللي هتدفعها.</p>
+        </li>
+        <li class="step">
+          <span class="step-n">2</span>
+          <h3>ابعت الطلب على واتساب</h3>
+          <p>السلة بتتحول لرسالة واتساب فيها كل الأصناف والكميات والإجمالي. مفيش تسجيل ومفيش بيانات.</p>
+        </li>
+        <li class="step">
+          <span class="step-n">3</span>
+          <h3>يوصلك لحد الباب</h3>
+          <p>بنأكد الطلب في دقايق، وبيتوصلك نفس اليوم داخل العريش. الدفع عند الاستلام.</p>
+        </li>
+      </ol>
+      <div class="steps-bar" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · الرف ============ -->
+  <section class="act act-shelf" id="act-4" data-act="4">
+    <div class="wrap">
+      <div class="shelf-head">
+        <div>
+          <p class="kicker">04 — الرف</p>
+          <h2 class="display">اللي على الرف النهاردة</h2>
+        </div>
+        <a class="link-more" href="shop.html">كل المنتجات ←</a>
+      </div>
+      <div class="shelf-strip" id="shelf-strip"></div>
+      <p class="shelf-note">الأسعار متطابقة مع أسعار الفرع، والتوصيل مجاني للطلبات فوق 300 ج.م داخل العريش.</p>
+    </div>
+  </section>
+
+  <!-- ============ 5 · الفرع ============ -->
+  <section class="act act-visit" id="act-5" data-act="5">
+    <div class="wrap visit-grid">
+      <div>
+        <p class="kicker">05 — الفرع</p>
+        <h2 class="display">تعالى الفرع<br>أو خلينا نجيبلك</h2>
+        <p class="body">الفرع في شارع 23 يوليو، العريش. فاتح كل يوم من 8 الصبح لـ 12 بالليل.</p>
+        <a class="btn btn-accent btn-lg" href="https://wa.me/201000000000" target="_blank" rel="noopener">اطلب على واتساب</a>
+        <p class="demo-note">رقم الواتساب ده تجريبي للعرض: 0100 0000 000</p>
+      </div>
+      <div class="visit-card">
+        <div class="visit-row"><span>العنوان</span><b>شارع 23 يوليو، العريش</b></div>
+        <div class="visit-row"><span>المواعيد</span><b>يوميًا 8:00 ص — 12:00 م</b></div>
+        <div class="visit-row"><span>التوصيل</span><b>نفس اليوم داخل العريش</b></div>
+        <div class="visit-row"><span>الدفع</span><b>عند الاستلام</b></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/pres.js"></script>
+<script type="module" src="js/scene.js"></script>
+</body>
+</html>
