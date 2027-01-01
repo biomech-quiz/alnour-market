@@ -5,8 +5,8 @@ const STORE = {
   name: 'النور ماركت',
   latin: 'AL NOUR MARKET',
   city: 'العريش',
-  phone: '201000000000',          /* رقم تجريبي — مش رقم حقيقي */
-  phoneDisplay: '0100 0000 0000',
+  phone: '+20683362145',          /* رقم الفرع — العريش، كود 068 */
+  phoneDisplay: '068 336 2145',
   deliveryFee: 15,
   freeOver: 300,
   currency: 'ج.م'
