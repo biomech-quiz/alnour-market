@@ -5,68 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كل المنتجات — النور ماركت</title>
 <meta name="description" content="كل منتجات النور ماركت في العريش: طازج، ألبان وأجبان، بقالة، مشروبات وسناكس. أسعار الفرع نفسها وتوصيل نفس اليوم.">
-<meta name="theme-color" content="#0E3B2E">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230E3B2E'/%3E%3Cpath d='M24 13c0 6-4.6 9-4.6 9S24 24 24 30c0-6 4.6-8 4.6-8S24 19 24 13z' fill='%23E8A33D'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#8D0F15">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%238D0F15'/%3E%3Ctext x='24' y='33' font-family='Georgia,serif' font-size='26' fill='%23FCFAF8' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tendra.css">
 </head>
 <body data-page="shop">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <div id="site-header"></div>
 
 <main id="main">
-  <section class="page-head">
+  <div class="sheet">
     <div class="wrap">
-      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>المنتجات</span></div>
-      <h1 id="shop-title">كل المنتجات</h1>
-      <p style="color:var(--muted);font-size:14.5px;margin-top:8px">الأسعار زي ما هي في الفرع، وبتتحدث لو السوق اتغير.</p>
-    </div>
-  </section>
+      <div class="page-head">
+        <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><span>كل الرف</span></div>
+        <h1 id="shop-title">كل الرف</h1>
+        <p>الأسعار زي ما هي في الفرع، وبتتحدث لو السوق اتغير.</p>
+      </div>
 
-  <section class="section" style="padding-top:26px">
-    <div class="wrap">
       <div class="toolbar">
+        <label class="search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input type="search" id="shop-search" placeholder="دوّر على منتج…" aria-label="بحث في المنتجات">
+        </label>
         <div class="chips" id="shop-chips"></div>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <label class="search" style="min-width:200px">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-            <input type="search" id="shop-search" placeholder="دوّر على منتج…" aria-label="بحث في المنتجات">
-          </label>
-          <div class="sort">
-            <span>ترتيب:</span>
-            <select id="shop-sort" aria-label="ترتيب المنتجات">
-              <option value="featured">المميز</option>
-              <option value="price-asc">الأرخص الأول</option>
-              <option value="price-desc">الأغلى الأول</option>
-            </select>
-          </div>
+        <div class="sort">
+          <span>ترتيب</span>
+          <select id="shop-sort" aria-label="ترتيب المنتجات">
+            <option value="featured">المميز</option>
+            <option value="price-asc">الأرخص الأول</option>
+            <option value="price-desc">الأغلى الأول</option>
+          </select>
         </div>
       </div>
+
       <p class="result-count" id="shop-count"></p>
       <div class="grid-products" id="shop-grid"></div>
-    </div>
-  </section>
 
-  <section class="store" id="store">
-    <div class="wrap">
-      <div>
-        <span class="kicker">محتاج حاجة مش موجودة؟</span>
-        <h2>مش لاقي حاجة؟ كلّمنا وإحنا نجيبها</h2>
-        <p>لو المنتج اللي بتدور عليه مش في القايمة، اتصل بالفرع وإحنا بنجيبه في نفس اليوم لو متوفر عند الموردين.</p>
-      </div>
-      <div class="store-card">
-        <h3>تواصل مع الفرع</h3>
-        <div class="hours">
-          <div><span>تليفون</span><span dir="ltr">0100 0000 0000</span></div>
-          <div><span>مواعيد التوصيل</span><span>لحد 10:00 م</span></div>
+      <section class="visit" id="store">
+        <div>
+          <h2>مش لاقي حاجة؟</h2>
+          <p>لو المنتج اللي بتدور عليه مش في الرف، اتصل بالفرع وإحنا بنجيبه في نفس اليوم لو متوفر عند الموردين.</p>
+          <a class="btn btn-primary btn-block" data-store-tel href="tel:+20683362145">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3l1.6 4-2 1.4a12 12 0 0 0 5.5 5.5l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 5.7 2 2 0 0 1 5 3.5z"/></svg>
+            اتصل بالفرع: <span data-store-phone dir="ltr">068 336 2145</span>
+          </a>
         </div>
-        <a class="btn btn-primary btn-block" style="margin-top:18px" href="tel:201000000000">اتصل بالفرع</a>
-        <p class="summary-note">الرقم تجريبي — الموقع نموذج للعرض.</p>
-      </div>
+        <div class="visit-rows">
+          <div class="visit-row"><span>تليفون</span><b dir="ltr" data-store-phone>068 336 2145</b></div>
+          <div class="visit-row"><span>مواعيد التوصيل</span><b>لحد 10:00 م</b></div>
+          <div class="visit-row"><span>التوصيل</span><b>مجاني فوق 300 ج.م</b></div>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 </main>
 
 <div id="site-footer"></div>
