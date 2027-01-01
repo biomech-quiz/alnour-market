@@ -595,3 +595,9 @@ body[data-page="shop"]{padding-bottom:64px}
   .cat-card b{font-size:11px;line-height:1.25}
   .cart-page .freedel{margin-bottom:4px}
 }
+
+/* inner pages on phones: clear the sheet's rounded edge so titles are not clipped */
+@media (max-width:899px){
+  body[data-page="shop"] main > .sheet,
+  body[data-page="cart"] main > .sheet{padding-top:26px}
+}
