@@ -942,6 +942,10 @@ $('#delivery-form').addEventListener('submit', async (e) => {
       freeOver: num($('#st-free').value),
       slots, areas
     }, { merge: true });
+    /* سعة كل ميعاد بتتكتب في مستند لوحده عشان قواعد Firestore تقراها */
+    for (const s of slots) {
+      await setDoc(doc(db, 'slots', s.id), { id: s.id, label: s.label, time: s.time, capacity: s.capacity }, { merge: true });
+    }
     toast('اتحفظت إعدادات التوصيل');
     $('#delivery-saved').textContent = 'آخر حفظ: ' + new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
   } catch (ex) { err.textContent = 'مش قادر أحفظ: ' + (ex.code || ex.message); err.hidden = false; }
