@@ -232,11 +232,13 @@
     }
     document.title = p.name + ' — ' + STORE.name;
 
-    var off = p.was ? Math.round((1 - p.price / p.was) * 100) : 0;
+    var wasPrice = p.listPrice || p.was || null;
+    var off = wasPrice ? Math.round((1 - p.price / wasPrice) * 100) : 0;
+    var out = WAHA.soldOut(p);
 
     root.innerHTML = '' +
-      '<div class="pdp-media">' +
-        (off ? '<span class="pcard-badge">\u200E-' + off + '%</span>' : '') +
+      '<div class="pdp-media' + (out ? ' soldout' : '') + '">' +
+        (out ? '<span class="pcard-badge out">غير متوفر</span>' : (off ? '<span class="pcard-badge">\u200E-' + off + '%</span>' : '')) +
         '<img src="' + p.img + '" alt="' + p.name + '">' +
       '</div>' +
       '<div class="pdp-info">' +
@@ -248,12 +250,12 @@
           (p.name.indexOf(p.unit) > -1 ? '' : '<span>' + p.unit + '</span><span class="meta-sep">·</span>') +
           '<span>' + categoryName(p.cat) + '</span>' +
           '<span class="meta-sep">·</span>' +
-          '<span>متوفر في الفرع</span>' +
+          '<span>' + (out ? 'خلص من المخزن' : (typeof p.stock === 'number' && p.stock <= 5 ? 'باقي ' + p.stock + ' بس' : 'متوفر في الفرع')) + '</span>' +
         '</div>' +
         '<div class="pdp-price">' +
           '<span class="now">' + money(p.price) + ' ' + STORE.currency + '</span>' +
-          (p.was ? '<span class="was">' + money(p.was) + ' ' + STORE.currency + '</span>' : '') +
-          (p.was ? '<span class="save">توفير ' + money(p.was - p.price) + ' ' + STORE.currency + '</span>' : '') +
+          (wasPrice ? '<span class="was">' + money(wasPrice) + ' ' + STORE.currency + '</span>' : '') +
+          (wasPrice ? '<span class="save">توفير ' + money(wasPrice - p.price) + ' ' + STORE.currency + '</span>' : '') +
         '</div>' +
         '<p class="pdp-desc">' + p.desc + '</p>' +
         '<div class="pdp-buy">' +
@@ -262,8 +264,10 @@
             '<span data-pdp-qty>1</span>' +
             '<button data-pdp-plus aria-label="زيادة">' + WAHA.ICON.plus + '</button>' +
           '</div>' +
-          '<button class="btn btn-dark" data-pdp-add>' + WAHA.ICON.cart + ' ضيف للسلة</button>' +
-          '<button class="btn btn-primary" data-pdp-buy>اشتري دلوقتي</button>' +
+          (out
+            ? '<button class="btn btn-dark" disabled>خلص من المخزن</button>'
+            : '<button class="btn btn-dark" data-pdp-add>' + WAHA.ICON.cart + ' ضيف للسلة</button>' +
+              '<button class="btn btn-primary" data-pdp-buy>اشتري دلوقتي</button>') +
         '</div>' +
         '<ul class="pdp-facts">' +
           '<li>' + WAHE_CHECK() + ' توصيل في نفس اليوم داخل ' + STORE.city + '</li>' +
@@ -279,15 +283,17 @@
     var qtyEl = root.querySelector('[data-pdp-qty]');
     var qty = 1;
 
+    var cap = WAHA.stockOf(p);
     root.querySelector('[data-pdp-plus]').addEventListener('click', function () {
-      qty = Math.min(qty + 1, 99);
+      qty = Math.min(qty + 1, cap === null ? 99 : Math.max(1, Math.min(99, cap)));
       qtyEl.textContent = qty;
     });
     root.querySelector('[data-qty]').addEventListener('click', function () {
       qty = Math.max(qty - 1, 1);
       qtyEl.textContent = qty;
     });
-    root.querySelector('[data-pdp-add]').addEventListener('click', function () {
+    var addBtn = root.querySelector('[data-pdp-add]');
+    if (addBtn) addBtn.addEventListener('click', function () {
       WAHA.add(p.id, qty);
       WAHA.openCart();
     });
