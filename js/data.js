@@ -5,7 +5,8 @@ const STORE = {
   name: 'النور ماركت',
   latin: 'AL NOUR MARKET',
   city: 'العريش',
-  whatsapp: '201000000000',      /* رقم تجريبي — مش رقم حقيقي */
+  phone: '201000000000',          /* رقم تجريبي — مش رقم حقيقي */
+  phoneDisplay: '0100 0000 0000',
   deliveryFee: 15,
   freeOver: 300,
   currency: 'ج.م'
@@ -110,3 +111,6 @@ function money(n) {
   var d = (v % 1 === 0) ? 0 : 2;
   return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
+
+/* نسخة متاحة للوحة التحكم (تحميل أولي للمنتجات) */
+if (typeof window !== 'undefined') { window.PRODUCTS_SEED = PRODUCTS; }
