@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tendra.css?v=11">
-<link rel="stylesheet" href="css/checkout.css">
+<link rel="stylesheet" href="css/tendra.css?v=12">
+<link rel="stylesheet" href="css/checkout.css?v=2">
 </head>
 <body data-page="checkout">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -53,9 +53,10 @@
           </div>
 
           <div class="co-field" data-field="area">
-            <label for="co-area">المنطقة <b>*</b></label>
-            <input id="co-area" name="area" type="text" placeholder="مثال: حي الزهور، العريش">
-            <p class="co-err" data-err="area">اكتب المنطقة أو الحي.</p>
+            <label for="co-area-sel">المنطقة <b>*</b></label>
+            <select id="co-area-sel" name="areaSel"></select>
+            <input id="co-area" name="area" type="text" placeholder="اسم المنطقة أو الحي" hidden>
+            <p class="co-err" data-err="area">اختار المنطقة، أو اكتب اسمها.</p>
           </div>
 
           <div class="co-field" data-field="address">
@@ -106,6 +107,11 @@
           <div id="rev-items"></div>
         </div>
 
+        <div class="rev-block">
+          <header><span>الحساب</span></header>
+          <div class="co-totals" id="rev-totals"></div>
+        </div>
+
         <div class="co-demo">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>
           <span>الطلب ده تجريبي: الموقع عرض ديمو، والطلب مش بيوصل لمحل حقيقي ومفيش دفع حقيقي.</span>
@@ -131,6 +137,13 @@
       <div class="co-card">
         <h3>ملخص الطلب <span id="sum-count"></span></h3>
         <div class="co-items" id="sum-items"></div>
+        <div class="promo-box">
+          <div class="promo-row-in">
+            <input id="co-promo" type="text" placeholder="كود خصم" dir="ltr" autocomplete="off">
+            <button class="btn btn-outline" id="co-promo-apply" type="button">تطبيق</button>
+          </div>
+          <p class="promo-msg" id="co-promo-msg"></p>
+        </div>
         <div class="co-totals" id="sum-totals"></div>
         <div class="co-demo" style="margin-top:14px">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>
@@ -144,9 +157,9 @@
 <div id="site-footer"></div>
 
 <script src="js/data.js?v=6"></script>
-<script src="js/catalog.js?v=6"></script>
+<script src="js/catalog.js?v=7"></script>
 <script src="js/orders.js?v=6"></script>
-<script src="js/shell.js?v=6"></script>
-<script src="js/checkout.js?v=6"></script>
+<script src="js/shell.js?v=7"></script>
+<script src="js/checkout.js?v=7"></script>
 </body>
 </html>
