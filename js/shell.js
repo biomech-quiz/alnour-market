@@ -64,9 +64,24 @@
 
   function total() { return subtotal() + fee(); }
 
+  /* المخزون: null معناها مش متحدد (منتج محلي) → بنسمح بالإضافة */
+  function stockOf(p) {
+    if (!p) return null;
+    return (typeof p.stock === 'number') ? p.stock : null;
+  }
+  function soldOut(p) {
+    var s = stockOf(p);
+    return s !== null && s <= 0;
+  }
+
   function add(id, qty) {
-    if (!productById(id)) return;
-    cart[id] = Math.min((cart[id] || 0) + (qty || 1), 99);
+    var p = productById(id);
+    if (!p) return;
+    if (soldOut(p)) { toast('«' + p.name + '» خلص من المخزن'); return; }
+    var cap = stockOf(p) === null ? 99 : Math.min(99, stockOf(p));
+    var next = Math.min((cart[id] || 0) + (qty || 1), cap);
+    if (next === (cart[id] || 0)) { toast('مفيش كمية أكتر من «' + p.name + '» في المخزن'); return; }
+    cart[id] = next;
     write(cart);
     refresh();
     toast('تمت الإضافة للسلة');
@@ -74,7 +89,11 @@
 
   function setQty(id, qty) {
     if (!cart[id]) return;
-    if (qty <= 0) { delete cart[id]; } else { cart[id] = Math.min(qty, 99); }
+    if (qty <= 0) { delete cart[id]; }
+    else {
+      var s = stockOf(productById(id));
+      cart[id] = Math.min(qty, s === null ? 99 : Math.max(1, Math.min(99, s)));
+    }
     write(cart);
     refresh();
   }
@@ -329,21 +348,23 @@
 
   /* ---------------- product cards ---------------- */
   function cardHTML(p) {
-    var badge = p.badge ? '<span class="pcard-badge">' + p.badge + '</span>' : '';
+    var out = soldOut(p);
+    var badge = out ? '<span class="pcard-badge out">غير متوفر</span>' : (p.badge ? '<span class="pcard-badge">' + p.badge + '</span>' : '');
+    var priceHTML = p.listPrice
+      ? '<div class="price"><span class="now">' + money(p.price) + '</span><span class="cur">' + STORE.currency + '</span><s class="was">' + money(p.listPrice) + '</s></div>'
+      : '<div class="price"><span class="now">' + money(p.price) + '</span><span class="cur">' + STORE.currency + '</span></div>';
+    var action = out
+      ? '<button class="add-btn" disabled aria-label="' + p.name + ' خلص">' + ICON.close + '</button>'
+      : '<button class="add-btn" data-add="' + p.id + '" aria-label="أضف ' + p.name + ' للسلة">' + ICON.plus + '</button>';
     return '' +
-      '<article class="pcard reveal" data-id="' + p.id + '">' +
+      '<article class="pcard reveal' + (out ? ' soldout' : '') + '" data-id="' + p.id + '">' +
         badge +
         '<a class="pcard-media" href="product.html?id=' + p.id + '">' +
           '<img src="' + p.img + '" alt="' + p.name + '" loading="lazy">' +
         '</a>' +
         '<span class="pcard-cat">' + categoryName(p.cat) + '</span>' +
         '<h3><a href="product.html?id=' + p.id + '">' + p.name + '</a></h3>' +
-        '<div class="pcard-foot">' +
-          '<div class="price">' +
-            '<span class="now">' + money(p.price) + '</span>' +
-            '<span class="cur">' + STORE.currency + '</span>' +
-          '</div>' +
-          '<button class="add-btn" data-add="' + p.id + '" aria-label="أضف ' + p.name + ' للسلة">' + ICON.plus + '</button>' +
+        '<div class="pcard-foot">' + priceHTML + action +
         '</div>' +
       '</article>';
   }
@@ -460,6 +481,8 @@
     openCart: openCart,
     closeCart: closeCart,
     cardHTML: cardHTML,
+    soldOut: soldOut,
+    stockOf: stockOf,
     observeReveals: observeReveals,
     ICON: ICON
   };
