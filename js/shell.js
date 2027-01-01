@@ -14,7 +14,6 @@
     minus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
     close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
-    wa: '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.8.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.1-.2-.2-.4-.3zM12 2.2A9.8 9.8 0 0 0 2.2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2A9.8 9.8 0 0 0 22 12 9.8 9.8 0 0 0 12 2.2z"/></svg>',
     spark: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.1L20.5 10l-6.3 1.9L12 18l-2.2-6.1L3.5 10l6.3-1.9z"/></svg>'
   };
 
@@ -91,28 +90,6 @@
     try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(data)); } catch (e) {}
   }
 
-  /* ---------------- whatsapp ---------------- */
-  function waLink(message) {
-    return 'https://wa.me/' + STORE.whatsapp + '?text=' + encodeURIComponent(message);
-  }
-
-  function orderMessage() {
-    var ls = lines();
-    var c = customer();
-    var out = ['مرحبا النور ماركت، عايز أطلب:'];
-    ls.forEach(function (l) {
-      out.push('• ' + l.product.name + ' × ' + l.qty + ' = ' + money(l.total) + ' ' + STORE.currency);
-    });
-    out.push('—');
-    out.push('الإجمالي: ' + money(total()) + ' ' + STORE.currency);
-    if (fee() === 0) out.push('(التوصيل مجاني)');
-    if (c.name) out.push('الاسم: ' + c.name);
-    if (c.phone) out.push('الموبايل: ' + c.phone);
-    if (c.address) out.push('العنوان: ' + c.address);
-    out.push('(الطلب من الموقع التجريبي)');
-    return out.join('\n');
-  }
-
   /* ---------------- chrome ---------------- */
   var page = document.body.getAttribute('data-page') || 'home';
 
@@ -146,7 +123,7 @@
       '<div class="topbar"><div class="wrap">' +
         '<span>توصيل <b>مجاني</b> للطلبات فوق ' + STORE.freeOver + ' ' + STORE.currency + ' داخل ' + STORE.city + '</span>' +
         '<span class="dot"></span>' +
-        '<span>الطلب على واتساب · دفع عند الاستلام</span>' +
+        '<span>طلب من الموقع · دفع عند الاستلام</span>' +
       '</div></div>' +
       '<header class="header">' +
         '<div class="wrap header-inner">' +
@@ -194,7 +171,7 @@
             '<div><h4>الفرع</h4><ul>' +
               '<li>شارع 23 يوليو، ' + STORE.city + '</li>' +
               '<li>يوميًا من 8 الصبح لـ 12 بالليل</li>' +
-              '<li>واتساب: <span dir="ltr">0100 000 0000</span> <span style="color:#8C9A92">(رقم تجريبي)</span></li>' +
+              '<li>تليفون: <a href="tel:' + STORE.phone + '" dir="ltr">' + STORE.phoneDisplay + '</a> <span style="color:#8C9A92">(رقم تجريبي)</span></li>' +
             '</ul>' +
             '<p class="note">الموقع ده نموذج تجريبي للعرض. الأرقام والأسعار والمنتجات للتوضيح بس.</p>' +
             '</div>' +
@@ -273,8 +250,8 @@
         '<div class="grand"><span>الإجمالي</span><span>' + money(total()) + ' ' + STORE.currency + '</span></div>' +
       '</div>' +
       (remain > 0 ? '<p class="free-note">لو ضفت بـ ' + money(remain) + ' ' + STORE.currency + ' كمان، التوصيل يبقى مجاني.</p>' : '<p class="free-note">التوصيل مجاني على الطلب ده.</p>') +
-      '<a class="btn btn-wa btn-block" href="' + waLink(orderMessage()) + '" target="_blank" rel="noopener">' + ICON.wa + ' اطلب على واتساب</a>' +
-      '<a class="btn btn-outline btn-block" href="cart.html">استكمال الطلب</a>';
+      '<a class="btn btn-primary btn-block" href="checkout.html">' + ICON.cart + ' إتمام الطلب</a>' +
+      '<a class="btn btn-outline btn-block" href="cart.html">اعرض السلة</a>';
   }
 
   function refresh() {
@@ -444,8 +421,6 @@
     total: total,
     customer: customer,
     saveCustomer: saveCustomer,
-    waLink: waLink,
-    orderMessage: orderMessage,
     toast: toast,
     refresh: refresh,
     openCart: openCart,
