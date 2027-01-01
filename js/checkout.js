@@ -314,7 +314,7 @@
     }
     setTimeout(finish, 4000);
 
-    import('./fb.js').then(function (fb) {
+    import('./fb.js?v=7').then(function (fb) {
       return fb.addDoc(fb.collection(fb.db, 'orders'), {
         no: order.no,
         createdAt: fb.serverTimestamp(),
