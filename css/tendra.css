@@ -583,3 +583,15 @@ body[data-page="shop"]{padding-bottom:64px}
 .co-card,.ok-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
 .co-steps li.on{color:var(--oxblood)}
 .slot-grid button{border-radius:14px}
+
+/* phones: five categories, no horizontal scroll and no clipped edge */
+@media (max-width:640px){
+  .cats{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:6px;overflow:visible;margin:0;padding:0;
+  }
+  .cat-card{width:auto}
+  .cat-card img{width:56px;height:56px}
+  .cat-card b{font-size:11px;line-height:1.25}
+  .cart-page .freedel{margin-bottom:4px}
+}
