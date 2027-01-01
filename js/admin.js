@@ -241,7 +241,6 @@ function renderOrders() {
         <div class="oc-top">
           <b class="ono">${esc(o.no || '—')}</b>
           <span class="status-pill st-${st}">${meta.label}</span>
-          ${st === 'new' ? '<span class="new-flag">جديد</span>' : ''}
           <span class="otime">${fmtWhen(d)}</span>
         </div>
         <div class="ototal">${money(o.total)} <span>ج.م</span></div>
