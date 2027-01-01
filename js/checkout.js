@@ -1,5 +1,5 @@
 /* ==========================================================================
-   checkout.js — إتمام الطلب: البيانات، المراجعة، التأكيد
+   checkout.js — إتمام الطلب: البيانات، الميعاد، كود الخصم، المراجعة، التأكيد
    ========================================================================== */
 (function () {
   'use strict';
@@ -7,32 +7,130 @@
   var root = document.getElementById('co-form');
   if (!root) return;
 
-  var SLOTS = [
-    { id: 'today-pm', label: 'النهاردة', time: '6 – 9 م', note: 'الأسرع' },
-    { id: 'tomorrow-am', label: 'بكرة الصبح', time: '9 ص – 12 م', note: 'تختار انت' }
-  ];
+  var form = root;
+  var FREE_OVER = (typeof STORE !== 'undefined' && STORE.freeOver) || 300;
+
+  /* ---------- مواعيد ومناطق من إعدادات اللوحة ---------- */
+  var SLOTS = (typeof STORE !== 'undefined' && Array.isArray(STORE.slots) && STORE.slots.length)
+    ? STORE.slots
+    : [{ id: 'today-pm', label: 'النهاردة', time: '6 – 9 م', capacity: 12 },
+       { id: 'tomorrow-am', label: 'بكرة الصبح', time: '9 ص – 12 م', capacity: 12 }];
+
+  var AREAS = (typeof STORE !== 'undefined' && Array.isArray(STORE.areas) && STORE.areas.length)
+    ? STORE.areas
+    : [{ name: 'العريش', fee: (STORE.deliveryFee || 15) }];
 
   var step = 1;
   var slot = SLOTS[0].id;
-  var form = document.getElementById('co-form');
+  var areaName = AREAS[0].name;
+  var areaFee = Number(AREAS[0].fee) || Number(STORE.deliveryFee) || 15;
+  var promo = null;   /* { code, discount } */
 
-  /* ---------- مواعيد التوصيل ---------- */
   var slotsEl = document.getElementById('co-slots');
-  slotsEl.innerHTML = SLOTS.map(function (s, i) {
-    return '' +
-      '<label class="slot' + (i === 0 ? ' on' : '') + '" data-slot="' + s.id + '">' +
-        '<input type="radio" name="slot" value="' + s.id + '"' + (i === 0 ? ' checked' : '') + '>' +
-        '<span class="dot"></span>' +
-        '<span><b>' + s.label + ' · ' + s.time + '</b><small>' + s.note + '</small></span>' +
-      '</label>';
-  }).join('');
+  function drawSlots() {
+    slotsEl.innerHTML = SLOTS.map(function (s, i) {
+      return '' +
+        '<label class="slot' + (i === 0 ? ' on' : '') + '" data-slot="' + s.id + '">' +
+          '<input type="radio" name="slot" value="' + s.id + '"' + (i === 0 ? ' checked' : '') + '>' +
+          '<span class="dot"></span>' +
+          '<span><b>' + s.label + ' · ' + s.time + '</b><small>' + (i === 0 ? 'الأسرع' : 'تختار انت') + '</small></span>' +
+        '</label>';
+    }).join('');
+  }
 
-  slotsEl.addEventListener('click', function (e) {
-    var lab = e.target.closest('.slot');
-    if (!lab) return;
-    slot = lab.getAttribute('data-slot');
-    slotsEl.querySelectorAll('.slot').forEach(function (el) {
-      el.classList.toggle('on', el.getAttribute('data-slot') === slot);
+  var areaSel = document.getElementById('co-area-sel');
+  var areaTxt = document.getElementById('co-area');
+  function drawAreas() {
+    areaSel.innerHTML = AREAS.map(function (a) {
+      return '<option value="' + a.name + '">' + a.name + ' — توصيل ' + money(Number(a.fee) || 0) + ' ' + STORE.currency + '</option>';
+    }).join('') + '<option value="__other">منطقة تانية</option>';
+    areaSel.value = areaName;
+    areaSel.addEventListener('change', function () {
+      if (areaSel.value === '__other') {
+        areaTxt.hidden = false;
+        areaTxt.focus();
+        areaName = areaTxt.value.trim();
+        areaFee = Number(STORE.deliveryFee) || 15;
+      } else {
+        areaTxt.hidden = true;
+        areaTxt.value = '';
+        var a = AREAS.filter(function (x) { return x.name === areaSel.value; })[0];
+        areaName = areaSel.value;
+        areaFee = a ? Number(a.fee) || 0 : (Number(STORE.deliveryFee) || 15);
+      }
+      drawSummary();
+      drawReviewSafe();
+    });
+    areaTxt.addEventListener('input', function () {
+      areaName = areaTxt.value.trim();
+      drawSummary();
+    });
+  }
+
+  /* ---------- الحسابات ---------- */
+  function sub() { return WAHA.subtotal(); }
+  function fee() {
+    var s = sub();
+    if (!s) return 0;
+    return s >= FREE_OVER ? 0 : areaFee;
+  }
+  function disc() { return promo ? promo.discount : 0; }
+  function total() { return Math.max(0, sub() + fee() - disc()); }
+
+  /* ---------- كود الخصم ---------- */
+  var promoInput = document.getElementById('co-promo');
+  var promoMsg = document.getElementById('co-promo-msg');
+  var BASE = 'https://firestore.googleapis.com/v1/projects/al-nour-market/databases/(default)/documents/';
+  var KEY = 'AIzaSyAIPXshDnnxoL1rjuJojK_0Ufj7ggsVElU';
+
+  function val(x) {
+    if (!x || typeof x !== 'object') return null;
+    if (x.stringValue !== undefined) return x.stringValue;
+    if (x.integerValue !== undefined) return Number(x.integerValue);
+    if (x.doubleValue !== undefined) return Number(x.doubleValue);
+    if (x.booleanValue !== undefined) return x.booleanValue;
+    if (x.timestampValue !== undefined) return x.timestampValue;
+    return null;
+  }
+  function fields(d) {
+    var f = (d && d.fields) || {}, o = {};
+    Object.keys(f).forEach(function (k) { o[k] = val(f[k]); });
+    return o;
+  }
+
+  document.getElementById('co-promo-apply').addEventListener('click', function () {
+    var code = (promoInput.value || '').trim().toUpperCase();
+    if (!code) { promo = null; promoMsg.textContent = ''; drawSummary(); return; }
+    promoMsg.className = 'promo-msg';
+    promoMsg.textContent = 'بنتأكد من الكود…';
+    fetch(BASE + 'promos/' + encodeURIComponent(code) + '?key=' + KEY).then(function (r) {
+      if (!r.ok) throw new Error('invalid');
+      return r.json();
+    }).then(function (d) {
+      var f = fields(d);
+      var now = Date.now();
+      var from = f.startsAt ? new Date(f.startsAt).getTime() : 0;
+      var to = f.endsAt ? new Date(f.endsAt).getTime() : 0;
+      if (f.active === false) throw new Error('الكود مقفول دلوقتي.');
+      if (from && now < from) throw new Error('الكود لسه ما بدأش.');
+      if (to && now > to) throw new Error('الكود انتهت مدته.');
+      if (f.minSubtotal && sub() < Number(f.minSubtotal)) throw new Error('الكود للطلبات من ' + money(Number(f.minSubtotal)) + ' ' + STORE.currency + ' وطالع.');
+      var value = Number(f.value) || 0;
+      var d2 = f.type === 'percent'
+        ? Math.floor(sub() * value / 100)
+        : Math.min(value, Math.floor(sub()));
+      if (!(d2 > 0)) throw new Error('الكود مش بيخصم حاجة على الطلب ده.');
+      promo = { code: code, discount: d2 };
+      promoMsg.className = 'promo-msg ok';
+      promoMsg.textContent = 'الكود شغّال — خصم ' + money(d2) + ' ' + STORE.currency;
+      drawSummary();
+      drawReviewSafe();
+    }).catch(function (e) {
+      promo = null;
+      promoMsg.className = 'promo-msg bad';
+      promoMsg.textContent = e && e.message === 'invalid' ? 'الكود مش موجود.' : (e.message || 'الكود مش شغّال.');
+      drawSummary();
+      drawReviewSafe();
     });
   });
 
@@ -40,10 +138,14 @@
   var saved = WAHA.customer();
   if (saved.name) form.name.value = saved.name;
   if (saved.phone) form.phone.value = saved.phone;
-  if (saved.area) form.area.value = saved.area;
   if (saved.address) form.address.value = saved.address;
+  if (saved.area) {
+    var hit = AREAS.filter(function (a) { return a.name === saved.area; })[0];
+    if (hit) { areaName = hit.name; areaFee = Number(hit.fee) || areaFee; }
+    else { areaName = saved.area; areaTxt.value = saved.area; areaTxt.hidden = false; areaSel.value = '__other'; }
+  }
 
-  /* ---------- الملخص الجانبي ---------- */
+  /* ---------- الملخص ---------- */
   function drawSummary() {
     var ls = WAHA.lines();
     var items = document.getElementById('sum-items');
@@ -62,11 +164,12 @@
     }).join('');
 
     if (countEl) countEl.textContent = WAHA.count() + ' منتج';
-    var remain = STORE.freeOver - WAHA.subtotal();
+    var remain = FREE_OVER - sub();
     totals.innerHTML = '' +
-      '<div><span>الإجمالي الفرعي</span><b>' + money(WAHA.subtotal()) + ' ' + STORE.currency + '</b></div>' +
-      '<div><span>التوصيل</span><b>' + (WAHA.fee() === 0 ? 'مجاني' : money(WAHA.fee()) + ' ' + STORE.currency) + '</b></div>' +
-      '<div class="grand"><span>الإجمالي</span><span>' + money(WAHA.total()) + ' ' + STORE.currency + '</span></div>' +
+      '<div><span>الإجمالي الفرعي</span><b>' + money(sub()) + ' ' + STORE.currency + '</b></div>' +
+      (promo ? '<div class="disc-row"><span>خصم ' + promo.code + '</span><b>− ' + money(disc()) + ' ' + STORE.currency + '</b></div>' : '') +
+      '<div><span>التوصيل (' + areaName + ')</span><b>' + (fee() === 0 ? 'مجاني' : money(fee()) + ' ' + STORE.currency) + '</b></div>' +
+      '<div class="grand"><span>الإجمالي</span><span>' + money(total()) + ' ' + STORE.currency + '</span></div>' +
       (remain > 0 ? '<div style="display:block;color:var(--muted);font-size:12px">لو ضفت بـ ' + money(remain) + ' ' + STORE.currency + ' كمان، التوصيل يبقى مجاني.</div>' : '');
   }
 
@@ -82,12 +185,12 @@
     var v = {
       name: form.name.value.trim(),
       phone: form.phone.value.replace(/[^\d]/g, ''),
-      area: form.area.value.trim(),
+      area: areaName,
       address: form.address.value.trim()
     };
     ok = bad('name', v.name.length < 2) && ok;
     ok = bad('phone', !/^01[0125]\d{8}$/.test(v.phone)) && ok;
-    ok = bad('area', v.area.length < 2) && ok;
+    ok = bad('area', !v.area || v.area.length < 2) && ok;
     ok = bad('address', v.address.length < 6) && ok;
     return ok ? v : null;
   }
@@ -97,7 +200,7 @@
     if (f && f.classList.contains('bad')) f.classList.remove('bad');
   });
 
-  /* ---------- خطوات ---------- */
+  /* ---------- الخطوات ---------- */
   function show(n) {
     step = n;
     document.querySelectorAll('.co-panel[data-step]').forEach(function (p) {
@@ -135,14 +238,28 @@
         '<div class="ci-sum">' + money(l.total) + ' ' + STORE.currency + '</div></div>';
     }).join('');
 
+    var box = document.getElementById('rev-totals');
+    if (box) {
+      box.innerHTML = '<div><span>الإجمالي الفرعي</span><b>' + money(sub()) + ' ' + STORE.currency + '</b></div>' +
+        (promo ? '<div><span>خصم ' + promo.code + '</span><b>− ' + money(disc()) + ' ' + STORE.currency + '</b></div>' : '') +
+        '<div><span>التوصيل (' + areaName + ')</span><b>' + (fee() === 0 ? 'مجاني' : money(fee()) + ' ' + STORE.currency) + '</b></div>' +
+        '<div class="grand"><span>الإجمالي</span><span>' + money(total()) + ' ' + STORE.currency + '</span></div>';
+    }
+
     var btn = document.getElementById('co-submit');
-    btn.textContent = 'تأكيد الطلب — ' + money(WAHA.total()) + ' ' + STORE.currency;
+    btn.textContent = 'تأكيد الطلب — ' + money(total()) + ' ' + STORE.currency;
+  }
+  function drawReviewSafe() {
+    if (step === 2) {
+      var v = { name: form.name.value.trim(), phone: form.phone.value.replace(/[^\d]/g, ''), area: areaName, address: form.address.value.trim() };
+      drawReview(v);
+    }
   }
 
   document.getElementById('co-next').addEventListener('click', function () {
     var v = validate();
     if (!v) {
-      var firstBad = form.querySelector('.co-field.bad input, .co-field.bad textarea');
+      var firstBad = form.querySelector('.co-field.bad input, .co-field.bad textarea, .co-field.bad select');
       if (firstBad) firstBad.focus();
       return;
     }
@@ -177,16 +294,16 @@
       items: ls.map(function (l) {
         return { id: l.product.id, name: l.product.name, unit: l.product.unit, qty: l.qty, price: l.product.price, img: l.product.img };
       }),
-      subtotal: WAHA.subtotal(),
-      fee: WAHA.fee(),
-      total: WAHA.total(),
+      subtotal: Math.round(sub() * 100) / 100,
+      fee: fee(),
+      discount: disc(),
+      promoCode: promo ? promo.code : null,
+      total: Math.round(total() * 100) / 100,
       currency: STORE.currency,
       demo: true
     };
 
     NOUR_ORDERS.save(order);
-
-    /* السلة بتفضى بعد ما الطلب يتسجل */
     try { localStorage.setItem('nour_cart_v1', '{}'); } catch (e) {}
 
     var done = false;
@@ -197,7 +314,6 @@
     }
     setTimeout(finish, 4000);
 
-    /* الطلب بيتبعت لـ Firestore؛ لو الشبكة قصرت، النسخة المحلية هي اللي بتفضل */
     import('./fb.js').then(function (fb) {
       return fb.addDoc(fb.collection(fb.db, 'orders'), {
         no: order.no,
@@ -208,6 +324,8 @@
         items: order.items,
         subtotal: order.subtotal,
         fee: order.fee,
+        discount: order.discount,
+        promoCode: order.promoCode,
         total: order.total,
         status: 'new'
       });
@@ -216,21 +334,50 @@
       order.cloudId = ref.id;
       NOUR_ORDERS.update(order);
       finish();
-    }).catch(function () {
+    }).catch(function (err) {
       order.sync = 'local';
+      order.syncError = (err && (err.code || err.message)) || 'error';
       NOUR_ORDERS.update(order);
       finish();
     });
   });
 
   /* ---------- بدء ---------- */
-  if (!WAHA.lines().length) {
-    document.getElementById('panel-1').hidden = true;
-    document.getElementById('panel-empty').hidden = false;
-    document.getElementById('co-side').style.display = 'none';
-    document.querySelectorAll('[data-stepdot]').forEach(function (li) { li.classList.remove('on'); });
-    return;
+  function start() {
+    /* الإعدادات ممكن تكون وصلت من Firestore بعد ما الصفحة اتحمّلت */
+    if (typeof STORE !== 'undefined') {
+      if (Array.isArray(STORE.slots) && STORE.slots.length) SLOTS = STORE.slots;
+      if (Array.isArray(STORE.areas) && STORE.areas.length) {
+        AREAS = STORE.areas;
+        if (!AREAS.some(function (a) { return a.name === areaName; })) {
+          areaName = AREAS[0].name;
+          areaFee = Number(AREAS[0].fee) || areaFee;
+        }
+      }
+      FREE_OVER = STORE.freeOver || FREE_OVER;
+    }
+    drawSlots();
+    drawAreas();
+    slotsEl.addEventListener('click', function (e) {
+      var lab = e.target.closest('.slot');
+      if (!lab) return;
+      slot = lab.getAttribute('data-slot');
+      slotsEl.querySelectorAll('.slot').forEach(function (el) {
+        el.classList.toggle('on', el.getAttribute('data-slot') === slot);
+      });
+    });
+
+    if (!WAHA.lines().length) {
+      document.getElementById('panel-1').hidden = true;
+      document.getElementById('panel-empty').hidden = false;
+      document.getElementById('co-side').style.display = 'none';
+      document.querySelectorAll('[data-stepdot]').forEach(function (li) { li.classList.remove('on'); });
+      return;
+    }
+    drawSummary();
+    show(1);
   }
-  drawSummary();
-  show(1);
+
+  if (window.NOUR_CATALOG && window.NOUR_CATALOG.ready) window.NOUR_CATALOG.ready.then(start);
+  else start();
 })();
