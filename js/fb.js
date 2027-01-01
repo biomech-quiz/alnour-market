@@ -5,7 +5,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, addDoc, deleteDoc,
-  query, orderBy, limit, serverTimestamp
+  query, orderBy, where, limit, onSnapshot, runTransaction, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -25,6 +25,6 @@ export const db = getFirestore(app);
 export const auth = getAuth(app);
 export {
   collection, doc, getDocs, getDoc, setDoc, addDoc, deleteDoc,
-  query, orderBy, limit, serverTimestamp,
+  query, orderBy, where, limit, onSnapshot, runTransaction, serverTimestamp,
   signInWithEmailAndPassword, signOut, onAuthStateChanged
 };
