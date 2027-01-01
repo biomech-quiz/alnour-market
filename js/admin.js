@@ -325,6 +325,17 @@ async function setStatus(o, next, reason) {
     if (next === 'canceled' && o.stockApplied) {
       await applyStock(o, +1);
     }
+    if (next === 'canceled' && o.slotDay && o.slot && o.slot.id && !o.slotReleased) {
+      /* بنفك حجز الميعاد: العدّاد بيرجع واحد */
+      const ref = doc(db, 'slotload', o.slot.id + '__' + o.slotDay);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        const n = num(snap.data().n);
+        tx.set(ref, { n: Math.max(0, n - 1) }, { merge: true });
+      });
+      patch.slotReleased = true;
+    }
     await setDoc(doc(db, 'orders', o.id), patch, { merge: true });
     toast('الطلب بقى ' + (STATUS[next] || {}).label);
   } catch (e) {
