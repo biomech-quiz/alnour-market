@@ -14,6 +14,9 @@
     minus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
     close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/></svg>',
+    search: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
+    pin: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
     spark: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.1L20.5 10l-6.3 1.9L12 18l-2.2-6.1L3.5 10l6.3-1.9z"/></svg>'
   };
 
@@ -129,7 +132,7 @@
         '<div class="wrap header-inner">' +
           '<a class="brand" href="index.html" aria-label="' + STORE.name + '">' +
             brandMark() +
-            '<span class="brand-text"><b>' + STORE.name + '</b><span>AL NOUR MARKET</span></span>' +
+            '<span class="brand-text"><b>' + STORE.name + '</b><span>طازة كل يوم · ' + STORE.city + '</span></span>' +
           '</a>' +
           '<nav class="nav" aria-label="التنقل">' + nav + '</nav>' +
           '<div class="header-actions">' +
@@ -171,7 +174,7 @@
             '<div><h4>الفرع</h4><ul>' +
               '<li>شارع 23 يوليو، ' + STORE.city + '</li>' +
               '<li>يوميًا من 8 الصبح لـ 12 بالليل</li>' +
-              '<li>تليفون: <a href="tel:' + STORE.phone + '" dir="ltr">' + STORE.phoneDisplay + '</a> <span style="color:#8C9A92">(رقم تجريبي)</span></li>' +
+              '<li>تليفون: <a data-store-tel href="tel:' + STORE.phone + '" dir="ltr"><span data-store-phone>' + STORE.phoneDisplay + '</span></a></li>' +
             '</ul>' +
             '<p class="note">الموقع ده نموذج تجريبي للعرض. الأرقام والأسعار والمنتجات للتوضيح بس.</p>' +
             '</div>' +
@@ -195,7 +198,7 @@
         '<div class="drawer-body" data-drawer-body></div>' +
         '<div class="drawer-foot" data-drawer-foot></div>' +
       '</aside>' +
-      '<div class="toast" data-toast>' + ICON.check + '<span data-toast-text></span></div>';
+      '<div class="toast" data-toast>' + ICON.check + '<span data-toast-text></span>' + '<button class="toast-cta" data-open-cart type="button">شوف السلة</button></div>';
   }
 
   function stickyBarHTML() {
@@ -207,6 +210,16 @@
         '</div>' +
         '<button class="btn btn-primary" data-open-cart>' + ICON.cart + ' اعرض السلة</button>' +
       '</div>';
+  }
+
+  function tabbarHTML() {
+    return '' +
+      '<nav class="tabbar" aria-label="تنقل سريع">' +
+        '<a href="index.html"' + (page === 'home' ? ' aria-current="page"' : '') + '>' + ICON.home + '<span>الرئيسية</span></a>' +
+        '<a href="shop.html"' + (page === 'shop' ? ' aria-current="page"' : '') + '>' + ICON.search + '<span>الأقسام</span></a>' +
+        '<a href="cart.html" data-open-cart>' + ICON.cart + '<span class="tb-count" data-cart-count>0</span><span>السلة</span></a>' +
+        '<a href="index.html#store">' + ICON.pin + '<span>الفرع</span></a>' +
+      '</nav>';
   }
 
   function drawerLineHTML(l) {
@@ -260,6 +273,19 @@
       el.textContent = c;
       el.classList.toggle('on', c > 0);
     });
+    var fd = document.querySelector('[data-freedel]');
+    if (fd) {
+      var sub = subtotal();
+      var need = Math.max(STORE.freeOver - sub, 0);
+      var pct = Math.min(100, Math.round((sub / STORE.freeOver) * 100));
+      var fill = fd.querySelector('[data-fd-fill]');
+      var txt = fd.querySelector('[data-fd-text]');
+      if (fill) fill.style.width = (sub ? pct : 0) + '%';
+      if (txt) txt.innerHTML = need > 0
+        ? (sub ? 'باقي <b>' + money(need) + ' ' + STORE.currency + '</b> والتوصيل يبقى مجاني' : 'التوصيل مجاني للطلبات فوق <b>' + STORE.freeOver + ' ' + STORE.currency + '</b>')
+        : '<b>التوصيل مجاني</b> على الطلب ده';
+      fd.classList.toggle('done', sub >= STORE.freeOver);
+    }
     var sbT = document.querySelector('[data-sb-total]');
     var sbS = document.querySelector('[data-sb-sub]');
     if (sbT) sbT.textContent = money(total()) + ' ' + STORE.currency;
@@ -303,10 +329,7 @@
 
   /* ---------------- product cards ---------------- */
   function cardHTML(p) {
-    var off = p.was ? Math.round((1 - p.price / p.was) * 100) : 0;
-    var badge = p.badge
-      ? '<span class="pcard-badge' + (p.badge === 'عرض' || p.badge === 'أوفر' ? '' : ' soft') + '">' + p.badge + '</span>'
-      : (off ? '<span class="pcard-badge">\u200E-' + off + '%</span>' : '');
+    var badge = p.badge ? '<span class="pcard-badge">' + p.badge + '</span>' : '';
     return '' +
       '<article class="pcard reveal" data-id="' + p.id + '">' +
         badge +
@@ -319,7 +342,6 @@
           '<div class="price">' +
             '<span class="now">' + money(p.price) + '</span>' +
             '<span class="cur">' + STORE.currency + '</span>' +
-            (p.was ? '<span class="was">' + money(p.was) + '</span>' : '') +
           '</div>' +
           '<button class="add-btn" data-add="' + p.id + '" aria-label="أضف ' + p.name + ' للسلة">' + ICON.plus + '</button>' +
         '</div>' +
@@ -402,7 +424,11 @@
   if (headerSlot) headerSlot.innerHTML = headerHTML();
   var footerSlot = document.getElementById('site-footer');
   if (footerSlot) footerSlot.innerHTML = footerHTML();
-  document.body.insertAdjacentHTML('beforeend', drawerHTML() + stickyBarHTML());
+  document.body.insertAdjacentHTML('beforeend', drawerHTML() + stickyBarHTML() + tabbarHTML());
+
+  /* رقم واحد في مكان واحد */
+  document.querySelectorAll('[data-store-phone]').forEach(function (el) { el.textContent = STORE.phoneDisplay; });
+  document.querySelectorAll('[data-store-tel]').forEach(function (el) { el.setAttribute('href', 'tel:' + STORE.phone); });
 
   refresh();
   observeReveals(document);
