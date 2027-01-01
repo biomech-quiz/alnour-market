@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تم تأكيد الطلب — النور ماركت</title>
+<meta name="description" content="تأكيد طلبك من النور ماركت برقم طلب وتفاصيل التوصيل.">
+<meta name="theme-color" content="#0E3B2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230E3B2E'/%3E%3Cpath d='M24 13c0 6-4.6 9-4.6 9S24 24 24 30c0-6 4.6-8 4.6-8S24 19 24 13z' fill='%23E8A33D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/checkout.css">
+</head>
+<body data-page="order">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <div class="wrap ok-wrap">
+    <div class="ok-card" id="ok-card" hidden>
+      <div class="ok-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      </div>
+      <h1>وصلنا طلبك</h1>
+      <p class="ok-eta" id="ok-eta"></p>
+
+      <div class="ok-no"><span id="ok-no">—</span></div>
+      <p class="ok-no-label">رقم الطلب — احتفظ بيه</p>
+
+      <div class="ok-details" id="ok-details"></div>
+
+      <div class="rev-block" style="background:#fff">
+        <header><span>الأصناف</span><span id="ok-count"></span></header>
+        <div id="ok-items"></div>
+        <div class="co-totals" id="ok-totals"></div>
+      </div>
+
+      <div class="co-demo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>
+        <span>الطلب ده تجريبي: الموقع عرض ديمو، والطلب مش بيوصل لمحل حقيقي ومفيش دفع حقيقي.</span>
+      </div>
+
+      <div class="ok-actions">
+        <a class="btn btn-primary" href="shop.html">اطلب تاني</a>
+        <a class="btn btn-outline" href="index.html">ارجع للرئيسية</a>
+      </div>
+    </div>
+
+    <div class="ok-empty" id="ok-empty" hidden>
+      <h1 style="font-size:22px">مش لاقيين الطلب ده</h1>
+      <p style="color:var(--muted);margin-top:8px;font-size:14px">الطلبات في النسخة التجريبية بتتحفظ على نفس الجهاز والمتصفح اللي اتعمل عليه الطلب.</p>
+      <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="shop.html">اتسوق من جديد</a>
+        <a class="btn btn-outline" href="cart.html">السلة</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/order.js"></script>
+</body>
+</html>
