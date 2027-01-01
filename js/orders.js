@@ -19,6 +19,9 @@
     try { localStorage.setItem(KEY, JSON.stringify(list.slice(-30))); } catch (e) {}
   }
 
+  /* رقم الطلب لازم يبقى فريد لكل العملاء، مش لكل متصفح:
+     العدّاد المحلي كان بيخلي أول طلب عند كل زبون 001.
+     بقى الوقت (ساعة/دقيقة/ثانية) + خانة من المللي ثانية. */
   function nextNo() {
     var seq = parseInt(localStorage.getItem(SEQ) || '0', 10) + 1;
     try { localStorage.setItem(SEQ, String(seq)); } catch (e) {}
@@ -26,7 +29,11 @@
     var y = String(d.getFullYear()).slice(2);
     var m = ('0' + (d.getMonth() + 1)).slice(-2);
     var day = ('0' + d.getDate()).slice(-2);
-    return 'NM-' + y + m + day + '-' + ('000' + seq).slice(-3);
+    var hh = ('0' + d.getHours()).slice(-2);
+    var mi = ('0' + d.getMinutes()).slice(-2);
+    var ss = ('0' + d.getSeconds()).slice(-2);
+    var ms = String(d.getMilliseconds()).slice(0, 1);
+    return 'NM-' + y + m + day + '-' + hh + mi + ss + ms;
   }
 
   function save(order) {
