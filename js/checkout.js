@@ -418,9 +418,15 @@
       if (Array.isArray(STORE.slots) && STORE.slots.length) SLOTS = STORE.slots;
       if (Array.isArray(STORE.areas) && STORE.areas.length) {
         AREAS = STORE.areas;
-        if (!AREAS.some(function (a) { return a.name === areaName; })) {
+        var known = AREAS.filter(function (a) { return a.name === areaName; })[0];
+        if (known) {
+          areaFee = Number(known.fee) || areaFee;
+          areaTxt.hidden = true;
+          areaTxt.value = '';
+        } else if (!areaName) {
           areaName = AREAS[0].name;
           areaFee = Number(AREAS[0].fee) || areaFee;
+          areaTxt.hidden = true;
         }
       }
       FREE_OVER = STORE.freeOver || FREE_OVER;
