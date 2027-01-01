@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم — النور ماركت</title>
+<meta name="theme-color" content="#0E3B2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230E3B2E'/%3E%3Cpath d='M24 13c0 6-4.6 9-4.6 9S24 24 24 30c0-6 4.6-8 4.6-8S24 19 24 13z' fill='%23E8A33D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body data-page="admin" class="admin-body">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<main id="main">
+  <!-- تسجيل الدخول -->
+  <section class="admin-login" id="admin-login">
+    <div class="login-card">
+      <div class="login-brand">
+        <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
+          <rect width="48" height="48" rx="14" fill="#0B3B2E"/>
+          <path d="M24 8.5c1.9 3.1 4.6 4.6 7.4 5.2-1.4 1.1-2.4 2.6-2.9 4.4h-9c-.5-1.8-1.5-3.3-2.9-4.4 2.8-.6 5.5-2.1 7.4-5.2z" fill="#E9C46A"/>
+          <rect x="15.5" y="19.6" width="17" height="17.4" rx="3.4" fill="#E9C46A"/>
+          <path d="M24 23.6c2.4 2.4 2.4 5 0 7.4-2.4-2.4-2.4-5 0-7.4z" fill="#0B3B2E"/>
+        </svg>
+        <div><b>النور ماركت</b><span>لوحة التحكم</span></div>
+      </div>
+      <h1>دخول المسؤول</h1>
+      <p class="login-sub">الحساب ده بس اللي يقدر يعدّل المنتجات والأسعار ويشوف الطلبات.</p>
+
+      <form id="login-form" autocomplete="on">
+        <div class="co-field" data-field="email">
+          <label for="lg-email">الإيميل</label>
+          <input id="lg-email" type="email" dir="ltr" autocomplete="username" placeholder="admin@…">
+        </div>
+        <div class="co-field" data-field="password">
+          <label for="lg-pass">الباسورد</label>
+          <input id="lg-pass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <p class="login-err" id="login-err" hidden></p>
+        <button class="btn btn-primary btn-block" id="login-btn" type="submit">دخول</button>
+      </form>
+      <p class="login-note">الدخول عن طريق Firebase Authentication — مفيش باسورد متخزن في الصفحة.</p>
+    </div>
+  </section>
+
+  <!-- اللوحة -->
+  <section class="admin-shell" id="admin-shell" hidden>
+    <header class="admin-head">
+      <div class="wrap admin-head-in">
+        <div class="ah-brand"><b>النور ماركت</b><span>لوحة التحكم</span></div>
+        <nav class="admin-tabs" id="admin-tabs">
+          <button class="on" data-tab="orders">الطلبات <span class="badge" id="orders-count">0</span></button>
+          <button data-tab="products">المنتجات</button>
+        </nav>
+        <div class="ah-right">
+          <span class="ah-user" id="admin-email"></span>
+          <a class="ah-link" href="index.html" target="_blank" rel="noopener">الموقع</a>
+          <button class="ah-out" id="logout">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap admin-body-in">
+      <!-- الطلبات -->
+      <section class="admin-panel" id="panel-orders">
+        <div class="panel-head">
+          <h2>الطلبات</h2>
+          <button class="btn btn-outline btn-sm" id="orders-refresh">تحديث</button>
+        </div>
+        <div id="orders-list" class="orders-list"></div>
+      </section>
+
+      <!-- المنتجات -->
+      <section class="admin-panel" id="panel-products" hidden>
+        <div class="panel-head">
+          <h2>المنتجات والأسعار</h2>
+          <button class="btn btn-primary btn-sm" id="new-product">+ منتج جديد</button>
+        </div>
+        <p class="panel-note" id="products-note"></p>
+        <div id="products-list" class="products-list"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- محرر منتج -->
+  <div class="modal" id="product-modal" hidden>
+    <div class="modal-card">
+      <header>
+        <h3 id="pm-title">منتج جديد</h3>
+        <button class="icon-btn" id="pm-close" aria-label="إغلاق">✕</button>
+      </header>
+      <form id="product-form">
+        <div class="co-row">
+          <div class="co-field"><label for="pm-name">اسم المنتج</label><input id="pm-name" required></div>
+          <div class="co-field"><label for="pm-cat">القسم</label>
+            <select id="pm-cat">
+              <option value="fresh">طازج</option>
+              <option value="dairy">ألبان وأجبان</option>
+              <option value="grocery">بقالة</option>
+              <option value="drinks">مشروبات</option>
+              <option value="snacks">سناكس</option>
+            </select>
+          </div>
+        </div>
+        <div class="co-row">
+          <div class="co-field"><label for="pm-price">السعر (ج.م)</label><input id="pm-price" type="number" step="0.01" min="0" required dir="ltr"></div>
+          <div class="co-field"><label for="pm-was">قبل العرض (اختياري)</label><input id="pm-was" type="number" step="0.01" min="0" dir="ltr"></div>
+        </div>
+        <div class="co-row">
+          <div class="co-field"><label for="pm-unit">الوحدة</label><input id="pm-unit" placeholder="1 كجم، 500 جم، 1 لتر"></div>
+          <div class="co-field"><label for="pm-badge">شارة (اختياري)</label><input id="pm-badge" placeholder="عرض، الأكثر مبيعًا"></div>
+        </div>
+        <div class="co-field"><label for="pm-img">رابط الصورة</label><input id="pm-img" dir="ltr" placeholder="img/milk.jpg"></div>
+        <div class="co-field"><label for="pm-desc">وصف قصير</label><textarea id="pm-desc" rows="2"></textarea></div>
+        <p class="pm-err" id="pm-err" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="pm-cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="pm-save">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="admin-toast" id="admin-toast"></div>
+</main>
+
+<script src="js/data.js"></script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
