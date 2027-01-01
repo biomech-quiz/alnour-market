@@ -525,7 +525,7 @@ function renderProducts() {
         <b>${esc(p.name)}</b>
         <span>${esc(CATS[p.cat] || p.cat)} · ${esc(p.unit || '')} ${p.badge ? '· ' + esc(p.badge) : ''}</span>
       </div>
-      <div>
+      <div class="pr-stock">
         <div class="stock-cell${cls}">
           <button data-stock-minus="${p.id}" aria-label="أنقص">−</button>
           <input data-stock="${p.id}" type="number" min="0" step="1" value="${st === null ? '' : st}" placeholder="—" inputmode="numeric">
