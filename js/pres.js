@@ -32,8 +32,14 @@
   function buildShelf() {
     var strip = $('#shelf-strip');
     if (!strip || !window.WAHA) return;
-    strip.innerHTML = PRODUCTS.map(function (p) { return WAHA.cardHTML(p); }).join('');
-    WAHA.observeReveals(strip);
+    function paint() {
+      strip.innerHTML = PRODUCTS.map(function (p) { return WAHA.cardHTML(p); }).join('');
+      WAHA.observeReveals(strip);
+    }
+    paint();
+    if (window.NOUR_CATALOG && window.NOUR_CATALOG.ready) {
+      window.NOUR_CATALOG.ready.then(paint);
+    }
   }
 
   /* ---------------- الحالة ---------------- */
