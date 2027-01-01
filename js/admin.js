@@ -53,6 +53,7 @@ onAuthStateChanged(auth, async (user) => {
   if (ok) {
     $('#admin-email').textContent = user.email;
     await Promise.all([loadOrders(), loadProducts()]);
+    renderStats();
   }
 });
 
