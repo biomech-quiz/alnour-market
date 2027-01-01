@@ -27,15 +27,39 @@
   var promo = null;   /* { code, discount } */
 
   var slotsEl = document.getElementById('co-slots');
+  function dayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function slotState(s) {
+    var cap = Number(s.capacity) || 0;
+    var used = Number(s.used) || 0;
+    var left = cap > 0 ? Math.max(0, cap - used) : null;
+    return { cap: cap, used: used, left: left, full: left !== null && left <= 0 };
+  }
   function drawSlots() {
     slotsEl.innerHTML = SLOTS.map(function (s, i) {
+      var st = slotState(s);
+      var note = st.left === null ? (i === 0 ? 'الأسرع' : 'تختار انت')
+        : (st.full ? 'امتلأ — اختار ميعاد تاني' : 'باقي ' + st.left + ' من ' + st.cap + ' طلب');
       return '' +
-        '<label class="slot' + (i === 0 ? ' on' : '') + '" data-slot="' + s.id + '">' +
-          '<input type="radio" name="slot" value="' + s.id + '"' + (i === 0 ? ' checked' : '') + '>' +
+        '<label class="slot' + (i === 0 ? ' on' : '') + (st.full ? ' full' : '') + '" data-slot="' + s.id + '">' +
+          '<input type="radio" name="slot" value="' + s.id + '"' + (i === 0 ? ' checked' : '') + (st.full ? ' disabled' : '') + '>' +
           '<span class="dot"></span>' +
-          '<span><b>' + s.label + ' · ' + s.time + '</b><small>' + (i === 0 ? 'الأسرع' : 'تختار انت') + '</small></span>' +
+          '<span><b>' + s.label + ' · ' + s.time + '</b><small>' + note + '</small></span>' +
         '</label>';
     }).join('');
+  }
+
+  /* كام طلب اتحجز في كل ميعاد النهاردة — العدّاد محفوظ في Firestore */
+  function loadCapacity() {
+    var day = dayKey();
+    return Promise.all(SLOTS.map(function (s) {
+      return fetch(BASE + 'slotload/' + encodeURIComponent(s.id + '__' + day) + '?key=' + KEY)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { s.used = d ? (Number(fields(d).n) || 0) : 0; })
+        .catch(function () { s.used = 0; });
+    })).then(function () { drawSlots(); });
   }
 
   var areaSel = document.getElementById('co-area-sel');
@@ -133,6 +157,18 @@
       drawReviewSafe();
     });
   });
+
+  var slotMsg = null;
+  function showSlotMsg(txt) {
+    if (!slotMsg) {
+      slotMsg = document.createElement('p');
+      slotMsg.className = 'promo-msg bad';
+      slotMsg.id = 'co-slot-msg';
+      slotsEl.parentNode.appendChild(slotMsg);
+    }
+    slotMsg.textContent = txt || '';
+    slotMsg.style.display = txt ? '' : 'none';
+  }
 
   /* ---------- تعبئة من البيانات المحفوظة ---------- */
   var saved = WAHA.customer();
@@ -303,41 +339,74 @@
       demo: true
     };
 
-    NOUR_ORDERS.save(order);
-    try { localStorage.setItem('nour_cart_v1', '{}'); } catch (e) {}
-
+    var btn = document.getElementById('co-submit');
+    btn.disabled = true;
     var done = false;
     function finish() {
       if (done) return;
       done = true;
+      try { localStorage.setItem('nour_cart_v1', '{}'); } catch (e) {}
       location.replace('order.html?no=' + encodeURIComponent(order.no));
     }
-    setTimeout(finish, 4000);
+    var fallback = setTimeout(finish, 8000);
 
+    var day = dayKey();
+    var cap = Number(s.capacity) || 0;
+
+    /* الطلب والعدّاد بيتكتبوا في نفس الـ transaction:
+       لو الميعاد مليان، الطلب ما بيتسجلش خالص. */
     import('./fb.js?v=7').then(function (fb) {
-      return fb.addDoc(fb.collection(fb.db, 'orders'), {
-        no: order.no,
-        createdAt: fb.serverTimestamp(),
-        customer: order.customer,
-        slot: order.slot,
-        payment: 'cod',
-        items: order.items,
-        subtotal: order.subtotal,
-        fee: order.fee,
-        discount: order.discount,
-        promoCode: order.promoCode,
-        total: order.total,
-        status: 'new'
+      var orderRef = fb.doc(fb.collection(fb.db, 'orders'));
+      var counterRef = fb.doc(fb.db, 'slotload', s.id + '__' + day);
+      return fb.runTransaction(fb.db, function (tx) {
+        return tx.get(counterRef).then(function (cs) {
+          var used = cs.exists() ? (Number(cs.data().n) || 0) : 0;
+          if (cap > 0 && used >= cap) {
+            var err = new Error('slot-full');
+            err.code = 'slot/full';
+            throw err;
+          }
+          tx.set(orderRef, {
+            no: order.no,
+            createdAt: fb.serverTimestamp(),
+            customer: order.customer,
+            slot: order.slot,
+            slotDay: day,
+            payment: 'cod',
+            items: order.items,
+            subtotal: order.subtotal,
+            fee: order.fee,
+            discount: order.discount,
+            promoCode: order.promoCode,
+            total: order.total,
+            status: 'new'
+          });
+          tx.set(counterRef, { slot: s.id, day: day, n: used + 1 }, { merge: true });
+          return used + 1;
+        });
+      }).then(function (n) {
+        order.sync = 'cloud';
+        order.cloudId = orderRef.id;
+        order.slotLoad = n;
+        NOUR_ORDERS.save(order);
+        clearTimeout(fallback);
+        finish();
       });
-    }).then(function (ref) {
-      order.sync = 'cloud';
-      order.cloudId = ref.id;
-      NOUR_ORDERS.update(order);
-      finish();
     }).catch(function (err) {
+      var code = err && (err.code || err.message);
+      if (code === 'slot/full' || code === 'slot/full"') {
+        clearTimeout(fallback);
+        btn.disabled = false;
+        SLOTS.forEach(function (x) { if (x.id === s.id) x.used = Math.max(Number(x.used) || 0, cap); });
+        drawSlots();
+        showSlotMsg('الميعاد «' + s.label + ' · ' + s.time + '» امتلأ قبل ما الطلب يتسجل — مفيش طلب اتسجل ومفيش فلوس اتخصمت. اختار ميعاد تاني.');
+        return;
+      }
+      /* مشكلة شبكة: بنسجل الطلب محليًا زي الأول */
       order.sync = 'local';
-      order.syncError = (err && (err.code || err.message)) || 'error';
-      NOUR_ORDERS.update(order);
+      order.syncError = code || 'error';
+      NOUR_ORDERS.save(order);
+      clearTimeout(fallback);
       finish();
     });
   });
@@ -358,10 +427,16 @@
     }
     drawSlots();
     drawAreas();
+    loadCapacity();
     slotsEl.addEventListener('click', function (e) {
       var lab = e.target.closest('.slot');
       if (!lab) return;
+      if (lab.classList.contains('full')) {
+        showSlotMsg('الميعاد ده امتلأ — اختار ميعاد تاني.');
+        return;
+      }
       slot = lab.getAttribute('data-slot');
+      showSlotMsg('');
       slotsEl.querySelectorAll('.slot').forEach(function (el) {
         el.classList.toggle('on', el.getAttribute('data-slot') === slot);
       });
