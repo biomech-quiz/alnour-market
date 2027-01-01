@@ -431,6 +431,14 @@
   document.querySelectorAll('[data-store-tel]').forEach(function (el) { el.setAttribute('href', 'tel:' + STORE.phone); });
 
   refresh();
+  /* السلة بتتقري تاني بعد ما منتجات Firestore توصل: منتج جديد من اللوحة
+     ممكن يكون لسه مش موجود في بيانات الصفحة وقت التحميل */
+  if (window.NOUR_CATALOG && window.NOUR_CATALOG.ready) {
+    window.NOUR_CATALOG.ready.then(function () {
+      cart = read();
+      refresh();
+    });
+  }
   observeReveals(document);
   enableTilt();
   if (location.hash === '#cart') openCart();
