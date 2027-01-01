@@ -894,7 +894,7 @@ function renderDelivery() {
   bindDel('#slot-rows'); bindDel('#area-rows');
 }
 function slotRow(s) {
-  return `<div class="edit-row">
+  return `<div class="edit-row" data-id="${esc(s.id || '')}">
     <input class="slot-label" value="${esc(s.label || '')}" placeholder="النهاردة" aria-label="اسم الميعاد">
     <input class="slot-time" value="${esc(s.time || '')}" placeholder="6 – 9 م" aria-label="وقت الميعاد">
     <input class="slot-cap" type="number" min="0" step="1" value="${s.capacity != null ? s.capacity : ''}" placeholder="سعة" aria-label="السعة" dir="ltr">
@@ -924,7 +924,7 @@ bindDel('#slot-rows'); bindDel('#area-rows');
 $('#delivery-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const slots = $$('#slot-rows .edit-row').map((r, i) => ({
-    id: 'slot-' + (i + 1),
+    id: r.dataset.id || ('slot-' + (i + 1)),
     label: r.querySelector('.slot-label').value.trim(),
     time: r.querySelector('.slot-time').value.trim(),
     capacity: Math.max(0, Math.round(num(r.querySelector('.slot-cap').value)))
