@@ -228,7 +228,8 @@ $('#product-form').addEventListener('submit', async (e) => {
   if (!(price > 0)) { err.textContent = 'السعر لازم يكون رقم أكبر من صفر.'; err.hidden = false; return; }
   if (was !== null && was <= price) { err.textContent = 'سعر قبل العرض لازم يكون أعلى من السعر الحالي.'; err.hidden = false; return; }
 
-  const id = editingId || (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24) || 'p') + '-' + Date.now().toString(36).slice(-4);
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+  const id = editingId || ('p-' + (slug || 'item') + '-' + Date.now().toString(36).slice(-4));
   const data = {
     id, name, cat: $('#pm-cat').value, price,
     was: was, unit: $('#pm-unit').value.trim(),
