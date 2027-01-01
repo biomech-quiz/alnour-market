@@ -263,7 +263,7 @@
             '<button data-pdp-plus aria-label="زيادة">' + WAHA.ICON.plus + '</button>' +
           '</div>' +
           '<button class="btn btn-dark" data-pdp-add>' + WAHA.ICON.cart + ' ضيف للسلة</button>' +
-          '<a class="btn btn-wa" target="_blank" rel="noopener" data-pdp-wa>' + WAHA.ICON.wa + ' اطلب على واتساب</a>' +
+          '<button class="btn btn-primary" data-pdp-buy>اشتري دلوقتي</button>' +
         '</div>' +
         '<ul class="pdp-facts">' +
           '<li>' + WAHE_CHECK() + ' توصيل في نفس اليوم داخل ' + STORE.city + '</li>' +
@@ -279,27 +279,22 @@
     var qtyEl = root.querySelector('[data-pdp-qty]');
     var qty = 1;
 
-    function syncWa() {
-      var msg = 'مرحبا النور ماركت، عايز أطلب:\n• ' + p.name + ' × ' + qty + ' = ' +
-        money(p.price * qty) + ' ' + STORE.currency + '\n(الطلب من الموقع التجريبي)';
-      var a = root.querySelector('[data-pdp-wa]');
-      if (a) a.href = WAHA.waLink(msg);
-    }
-    syncWa();
-
     root.querySelector('[data-pdp-plus]').addEventListener('click', function () {
       qty = Math.min(qty + 1, 99);
       qtyEl.textContent = qty;
-      syncWa();
     });
     root.querySelector('[data-qty]').addEventListener('click', function () {
       qty = Math.max(qty - 1, 1);
       qtyEl.textContent = qty;
-      syncWa();
     });
     root.querySelector('[data-pdp-add]').addEventListener('click', function () {
       WAHA.add(p.id, qty);
       WAHA.openCart();
+    });
+    var buy = root.querySelector('[data-pdp-buy]');
+    if (buy) buy.addEventListener('click', function () {
+      WAHA.add(p.id, qty);
+      location.href = 'checkout.html';
     });
 
     var rel = document.getElementById('related');
@@ -319,28 +314,6 @@
   function renderCartPage() {
     var root = document.getElementById('cart-page');
     if (!root) return;
-
-    var form = document.getElementById('cart-form');
-    var c = WAHA.customer();
-    if (form) {
-      if (c.name) form.name.value = c.name;
-      if (c.phone) form.phone.value = c.phone;
-      if (c.address) form.address.value = c.address;
-      form.addEventListener('input', function () {
-        WAHA.saveCustomer({
-          name: form.name.value.trim(),
-          phone: form.phone.value.trim(),
-          address: form.address.value.trim()
-        });
-        updateWa();
-      });
-    }
-
-    function updateWa() {
-      var a = document.getElementById('cart-wa');
-      if (!a) return;
-      a.href = WAHA.waLink(WAHA.orderMessage());
-    }
 
     function draw() {
       var ls = WAHA.lines();
@@ -390,7 +363,6 @@
             ? 'ضيف بـ ' + money(remain) + ' ' + STORE.currency + ' كمان والتوصيل يبقى مجاني.'
             : 'التوصيل مجاني على الطلب ده.') + '</p>';
       }
-      updateWa();
     }
 
     draw();
@@ -398,9 +370,16 @@
   }
 
   ready(function () {
-    renderHome();
-    renderShop();
-    renderProduct();
-    renderCartPage();
+    var boot = function () {
+      renderHome();
+      renderShop();
+      renderProduct();
+      renderCartPage();
+    };
+    if (window.NOUR_CATALOG && window.NOUR_CATALOG.ready) {
+      window.NOUR_CATALOG.ready.then(boot);
+    } else {
+      boot();
+    }
   });
 })();
