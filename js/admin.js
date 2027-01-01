@@ -6,7 +6,7 @@ import {
   auth, db, collection, doc, getDocs, getDoc, setDoc, addDoc, deleteDoc,
   query, orderBy, where, limit, onSnapshot, runTransaction,
   signInWithEmailAndPassword, signOut, onAuthStateChanged, serverTimestamp
-} from './fb.js';
+} from './fb.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -871,27 +871,28 @@ $('#promo-form').addEventListener('submit', async (e) => {
 });
 
 /* ---------------- التوصيل ---------------- */
+let deliverySig = '';
 function renderDelivery() {
   const f = $('#delivery-form');
   if (!f) return;
   const st = S.settings || {};
-  if (document.activeElement && f.contains(document.activeElement)) { /* متكتبش فوق اللي بيكتبه */ }
-  else {
-    $('#st-fee').value = st.deliveryFee != null ? st.deliveryFee : 15;
-    $('#st-free').value = st.freeOver != null ? st.freeOver : 300;
-  }
-  const slots = st.slots || [
+  const slots = (Array.isArray(st.slots) && st.slots.length) ? st.slots : [
     { id: 'today-pm', label: 'النهاردة', time: '6 – 9 م', capacity: 12 },
     { id: 'tomorrow-am', label: 'بكرة الصبح', time: '9 ص – 12 م', capacity: 12 }
   ];
-  const rows = $('#slot-rows');
-  if (rows.dataset.drawn !== '1' || !rows.children.length) {
-    rows.innerHTML = slots.map((s) => slotRow(s)).join('');
-    rows.dataset.drawn = '1';
-  }
-  const areas = st.areas || [{ name: 'العريش', fee: 15 }, { name: 'الروضة', fee: 20 }];
-  const ar = $('#area-rows');
-  if (!ar.children.length) ar.innerHTML = areas.map((a) => areaRow(a)).join('');
+  const areas = (Array.isArray(st.areas) && st.areas.length) ? st.areas : [{ name: 'العريش', fee: 15 }];
+  const sig = JSON.stringify({ s: slots, a: areas, fee: st.deliveryFee, free: st.freeOver });
+
+  /* متكتبش فوق اللي المسؤول بيكتبه دلوقتي */
+  const editing = document.activeElement && f.contains(document.activeElement);
+  if (sig === deliverySig || editing) return;
+  deliverySig = sig;
+
+  $('#st-fee').value = st.deliveryFee != null ? st.deliveryFee : 15;
+  $('#st-free').value = st.freeOver != null ? st.freeOver : 300;
+  $('#slot-rows').innerHTML = slots.map((s) => slotRow(s)).join('');
+  $('#area-rows').innerHTML = areas.map((a) => areaRow(a)).join('');
+  bindDel('#slot-rows'); bindDel('#area-rows');
 }
 function slotRow(s) {
   return `<div class="edit-row">
