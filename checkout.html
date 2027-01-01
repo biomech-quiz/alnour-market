@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إتمام الطلب — النور ماركت</title>
+<meta name="description" content="كمّل طلبك من النور ماركت: بيانات التوصيل، مراجعة الطلب، وتأكيد برقم طلب. الدفع عند الاستلام.">
+<meta name="theme-color" content="#0E3B2E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230E3B2E'/%3E%3Cpath d='M24 13c0 6-4.6 9-4.6 9S24 24 24 30c0-6 4.6-8 4.6-8S24 19 24 13z' fill='%23E8A33D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/checkout.css">
+</head>
+<body data-page="checkout">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="co-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">الرئيسية</a><span>/</span><a href="cart.html">السلة</a><span>/</span><span>إتمام الطلب</span></div>
+      <h1>إتمام الطلب</h1>
+      <ol class="co-steps" id="co-steps">
+        <li class="on" data-stepdot="1"><span>1</span> بيانات التوصيل</li>
+        <li data-stepdot="2"><span>2</span> مراجعة الطلب</li>
+        <li data-stepdot="3"><span>3</span> التأكيد</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap co-grid">
+    <div class="co-main">
+
+      <!-- ===== خطوة 1: البيانات ===== -->
+      <section class="co-panel" id="panel-1" data-step="1">
+        <h2>نوصل الطلب فين؟</h2>
+        <p class="co-sub">بنحتاج الاسم والموبايل والعنوان بس. من غير تسجيل ولا حساب.</p>
+
+        <form id="co-form" novalidate autocomplete="on">
+          <div class="co-row">
+            <div class="co-field" data-field="name">
+              <label for="co-name">الاسم <b>*</b></label>
+              <input id="co-name" name="name" type="text" autocomplete="name" placeholder="الاسم اللي نقوله للدليفري">
+              <p class="co-err" data-err="name">اكتب الاسم (حرفين على الأقل).</p>
+            </div>
+            <div class="co-field" data-field="phone">
+              <label for="co-phone">الموبايل <b>*</b></label>
+              <input id="co-phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="14">
+              <p class="co-err" data-err="phone">رقم مصري من 11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015.</p>
+            </div>
+          </div>
+
+          <div class="co-field" data-field="area">
+            <label for="co-area">المنطقة <b>*</b></label>
+            <input id="co-area" name="area" type="text" placeholder="مثال: حي الزهور، العريش">
+            <p class="co-err" data-err="area">اكتب المنطقة أو الحي.</p>
+          </div>
+
+          <div class="co-field" data-field="address">
+            <label for="co-address">العنوان بالتفصيل <b>*</b></label>
+            <textarea id="co-address" name="address" rows="2" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea>
+            <p class="co-err" data-err="address">اكتب الشارع ورقم العمارة.</p>
+          </div>
+
+          <div class="co-field">
+            <label>ميعاد التوصيل</label>
+            <div class="slot-grid" id="co-slots"></div>
+          </div>
+
+          <div class="co-field" data-field="notes">
+            <label for="co-notes">ملاحظات للدليفري <span style="color:#A8A296">(اختياري)</span></label>
+            <textarea id="co-notes" name="notes" rows="2" placeholder="مثال: العمارة اللي جنب الصيدلية، الدور التالت"></textarea>
+          </div>
+        </form>
+
+        <div class="co-actions">
+          <a class="co-back" href="cart.html">← رجوع للسلة</a>
+          <button class="btn btn-primary" id="co-next" type="button">راجع الطلب</button>
+        </div>
+      </section>
+
+      <!-- ===== خطوة 2: المراجعة ===== -->
+      <section class="co-panel" id="panel-2" data-step="2" hidden>
+        <h2>راجع طلبك قبل التأكيد</h2>
+        <p class="co-sub">آخر خطوة. بعد كده بيطلعلك رقم طلب تقدر ترجع بيه.</p>
+
+        <div class="rev-block">
+          <header><span>بيانات التوصيل</span><button class="rev-edit" data-goto="1">تعديل</button></header>
+          <div class="rev-line" id="rev-customer"></div>
+        </div>
+
+        <div class="rev-block">
+          <header><span>طريقة الدفع</span></header>
+          <div class="pay-row">
+            <span class="pay-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M2.5 10.5h19"/></svg>
+            </span>
+            <div><b>الدفع عند الاستلام</b><small>بتدفع للدليفري لما الطلب يوصلك.</small></div>
+          </div>
+        </div>
+
+        <div class="rev-block">
+          <header><span>الأصناف (<span id="rev-count">0</span>)</span><button class="rev-edit" data-goto="cart">تعديل السلة</button></header>
+          <div id="rev-items"></div>
+        </div>
+
+        <div class="co-demo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>
+          <span>الطلب ده تجريبي: الموقع عرض ديمو، والطلب مش بيوصل لمحل حقيقي ومفيش دفع حقيقي.</span>
+        </div>
+
+        <div class="co-actions">
+          <button class="co-back" data-goto="1" type="button">← تعديل البيانات</button>
+          <button class="btn btn-primary" id="co-submit" type="button">تأكيد الطلب</button>
+        </div>
+      </section>
+
+      <!-- ===== حالة السلة الفاضية ===== -->
+      <section class="co-panel" id="panel-empty" hidden>
+        <div class="no-results" style="border:0;padding:20px 0">
+          السلة فاضية، مفيش حاجة تتطلب.
+          <div style="margin-top:14px"><a class="btn btn-primary" href="shop.html">اتسوق دلوقتي</a></div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="co-side" id="co-side">
+      <div class="co-card">
+        <h3>ملخص الطلب <span id="sum-count"></span></h3>
+        <div class="co-items" id="sum-items"></div>
+        <div class="co-totals" id="sum-totals"></div>
+        <div class="co-demo" style="margin-top:14px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>
+          <span>طلب تجريبي — مش بيتبعت لمحل حقيقي.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>
