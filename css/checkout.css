@@ -133,3 +133,20 @@ body[data-page="order"] .sticky-bar{display:none}
 .ok-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 @media (max-width:560px){.ok-actions .btn{width:100%}}
 .ok-empty{max-width:560px;margin:60px auto;text-align:center}
+
+/* ---------- كود الخصم ---------- */
+.promo-box{margin:14px 0 4px}
+.promo-row-in{display:flex;gap:8px}
+.promo-row-in input{
+  flex:1;min-width:0;height:44px;border:1px solid var(--line,#E6E1DA);border-radius:999px;
+  background:#fff;padding:0 16px;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;outline:none;
+}
+.promo-row-in input:focus{border-color:var(--oxblood,#8D0F15)}
+.promo-row-in .btn{height:44px;padding:0 18px;border-radius:999px;white-space:nowrap}
+.promo-msg{font-size:12px;margin:8px 2px 0;min-height:0;color:var(--muted,#8A8078)}
+.promo-msg.ok{color:#136D49;font-weight:600}
+.promo-msg.bad{color:#C0392B}
+.co-totals .disc-row b{color:#136D49}
+.slot.full{opacity:.55;cursor:not-allowed}
+.slot.full b{text-decoration:line-through}
+.slot.full small{color:#C0392B;font-weight:600}
