@@ -5,28 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم — النور ماركت</title>
-<meta name="theme-color" content="#0E3B2E">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%230E3B2E'/%3E%3Cpath d='M24 13c0 6-4.6 9-4.6 9S24 24 24 30c0-6 4.6-8 4.6-8S24 19 24 13z' fill='%23E8A33D'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#136D49">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23136D49'/%3E%3Ctext x='24' y='33' font-family='Georgia,serif' font-size='26' fill='%23F9FBFB' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin.css">
 </head>
 <body data-page="admin" class="admin-body">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 
 <main id="main">
-  <!-- تسجيل الدخول -->
+  <!-- ================= الدخول ================= -->
   <section class="admin-login" id="admin-login">
     <div class="login-card">
       <div class="login-brand">
-        <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
-          <rect width="48" height="48" rx="14" fill="#0B3B2E"/>
-          <path d="M24 8.5c1.9 3.1 4.6 4.6 7.4 5.2-1.4 1.1-2.4 2.6-2.9 4.4h-9c-.5-1.8-1.5-3.3-2.9-4.4 2.8-.6 5.5-2.1 7.4-5.2z" fill="#E9C46A"/>
-          <rect x="15.5" y="19.6" width="17" height="17.4" rx="3.4" fill="#E9C46A"/>
-          <path d="M24 23.6c2.4 2.4 2.4 5 0 7.4-2.4-2.4-2.4-5 0-7.4z" fill="#0B3B2E"/>
-        </svg>
+        <span class="logo-mark">ن</span>
         <div><b>النور ماركت</b><span>لوحة التحكم</span></div>
       </div>
       <h1>دخول المسؤول</h1>
@@ -42,48 +36,74 @@
           <input id="lg-pass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
         </div>
         <p class="login-err" id="login-err" hidden></p>
-        <button class="btn btn-primary btn-block" id="login-btn" type="submit">دخول</button>
+        <button class="btn-primary" id="login-btn" type="submit">دخول</button>
       </form>
       <p class="login-note">الدخول عن طريق Firebase Authentication — مفيش باسورد متخزن في الصفحة.</p>
     </div>
   </section>
 
-  <!-- اللوحة -->
+  <!-- ================= اللوحة ================= -->
   <section class="admin-shell" id="admin-shell" hidden>
-    <header class="admin-head">
-      <div class="wrap admin-head-in">
-        <div class="ah-brand"><b>النور ماركت</b><span>لوحة التحكم</span></div>
-        <nav class="admin-tabs" id="admin-tabs">
-          <button class="on" data-tab="orders">الطلبات <span class="badge" id="orders-count">0</span></button>
-          <button data-tab="products">المنتجات</button>
+    <div class="adm">
+
+      <aside class="rail" aria-label="التنقل">
+        <button class="rail-btn" id="theme-toggle" aria-label="تبديل الوضع">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+        <nav class="rail-nav">
+          <button class="rail-item on" data-rail="orders" aria-label="الطلبات">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16l-1.2 13H5.2z"/><path d="M8.6 9V6.6a3.4 3.4 0 0 1 6.8 0V9"/></svg>
+          </button>
+          <button class="rail-item" data-rail="products" aria-label="المنتجات">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.2 12 4l8.5 4.2v7.6L12 20l-8.5-4.2z"/><path d="M3.5 8.2 12 12.4l8.5-4.2M12 12.4V20"/></svg>
+          </button>
+          <a class="rail-item" href="index.html" target="_blank" rel="noopener" aria-label="الموقع">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/></svg>
+          </a>
         </nav>
-        <div class="ah-right">
-          <span class="ah-user" id="admin-email"></span>
-          <a class="ah-link" href="index.html" target="_blank" rel="noopener">الموقع</a>
-          <button class="ah-out" id="logout">خروج</button>
-        </div>
+        <div class="rail-foot"><span class="avatar">ن</span></div>
+      </aside>
+
+      <div class="adm-main">
+        <header class="topbar">
+          <div class="tb-tabs" id="admin-tabs">
+            <button class="on" data-tab="orders">الطلبات <span class="tab-badge" id="orders-count">0</span></button>
+            <button data-tab="products">المنتجات</button>
+          </div>
+          <div class="tb-right">
+            <label class="search-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+              <input type="search" id="adm-search" placeholder="دوّر في اللوحة" aria-label="بحث">
+              <kbd>⌘K</kbd>
+            </label>
+            <button class="bell" aria-label="تنبيهات">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 4 1.5 5.5 1.5 5.5H5s1.5-1.5 1.5-5.5z"/><path d="M10 18.5a2.2 2.2 0 0 0 4 0"/></svg>
+              <i class="bell-dot" id="bell-dot"></i>
+            </button>
+            <button class="btn-new" id="new-product">+ منتج جديد</button>
+            <span class="user-chip"><i class="avatar sm">ن</i><span id="admin-email"></span></span>
+            <button class="btn-quiet" id="logout">خروج</button>
+          </div>
+        </header>
+
+        <div class="stats" id="stats"></div>
+
+        <section class="panel" id="panel-orders">
+          <div class="panel-head">
+            <h2>الطلبات</h2>
+            <button class="btn-quiet" id="orders-refresh">تحديث</button>
+          </div>
+          <div id="orders-list" class="orders-list"></div>
+        </section>
+
+        <section class="panel" id="panel-products" hidden>
+          <div class="panel-head">
+            <h2>المنتجات والأسعار</h2>
+            <span class="panel-note" id="products-note"></span>
+          </div>
+          <div id="products-list" class="products-list"></div>
+        </section>
       </div>
-    </header>
-
-    <div class="wrap admin-body-in">
-      <!-- الطلبات -->
-      <section class="admin-panel" id="panel-orders">
-        <div class="panel-head">
-          <h2>الطلبات</h2>
-          <button class="btn btn-outline btn-sm" id="orders-refresh">تحديث</button>
-        </div>
-        <div id="orders-list" class="orders-list"></div>
-      </section>
-
-      <!-- المنتجات -->
-      <section class="admin-panel" id="panel-products" hidden>
-        <div class="panel-head">
-          <h2>المنتجات والأسعار</h2>
-          <button class="btn btn-primary btn-sm" id="new-product">+ منتج جديد</button>
-        </div>
-        <p class="panel-note" id="products-note"></p>
-        <div id="products-list" class="products-list"></div>
-      </section>
     </div>
   </section>
 
@@ -119,8 +139,8 @@
         <div class="co-field"><label for="pm-desc">وصف قصير</label><textarea id="pm-desc" rows="2"></textarea></div>
         <p class="pm-err" id="pm-err" hidden></p>
         <div class="modal-actions">
-          <button type="button" class="btn btn-outline" id="pm-cancel">إلغاء</button>
-          <button type="submit" class="btn btn-primary" id="pm-save">حفظ</button>
+          <button type="button" class="btn-quiet" id="pm-cancel">إلغاء</button>
+          <button type="submit" class="btn-primary" id="pm-save">حفظ</button>
         </div>
       </form>
     </div>
