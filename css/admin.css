@@ -550,3 +550,52 @@ html[data-theme="dark"] .st-delivering{background:#141F2A;color:#8FB8EA}
   .modal-card{box-shadow:none;border:0;max-height:none;max-width:none;padding:0}
   .prep-order{break-inside:avoid}
 }
+
+/* =================  الموبايل: 390 / 360  ================= */
+@media (max-width:620px){
+  /* مفيش تمرير أفقي للصفحة كلها — أي جدول بيتزحلق جوه الكارت */
+  .sales-grid,.sales-grid > *,.subpanel,.panel{min-width:0}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table{min-width:340px}
+
+  /* إعدادات التوصيل: عمود واحد + صفوف الميعاد على سطرين */
+  .settings-form{max-width:100%}
+  .settings-form .co-row{grid-template-columns:1fr}
+  .settings-form .co-field input,.settings-form .co-field select{min-width:0;width:100%}
+  .edit-row{grid-template-columns:minmax(0,1fr) 70px 32px;grid-template-areas:"label cap del" "time time time";gap:6px 8px}
+  .edit-row .slot-label{grid-area:label}
+  .edit-row .slot-time{grid-area:time}
+  .edit-row .slot-cap{grid-area:cap}
+  .edit-row .del{grid-area:del}
+  .edit-row.area-row{grid-template-columns:minmax(0,1fr) 84px 32px;grid-template-areas:none}
+  .edit-row input{min-width:0;width:100%}
+
+  /* صف المنتج: الستيبر في سطر لوحده مع الأزرار */
+  .prod-row{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"img main price" "img stock actions";gap:6px 10px;align-items:center;padding:10px 12px}
+  .prod-row img{grid-area:img;align-self:start}
+  .prod-row .pr-main{grid-area:main}
+  .prod-row .pr-stock{grid-area:stock;justify-self:start}
+  .prod-row .pr-price{grid-area:price;justify-self:end}
+  .prod-row .pr-actions{grid-area:actions;justify-self:end}
+  .prod-row .pr-badge{display:none}
+  .stock-cell input{width:40px}
+  .stock-label{text-align:start;margin-top:3px}
+
+  /* الكروت والأكواد */
+  .offer-row{grid-template-columns:minmax(0,1fr) auto}
+  .offer-ctl{grid-column:1 / -1;justify-self:start;width:100%}
+  .offer-ctl input{flex:1}
+  .promo-row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+  .promo-row .btn-quiet,.promo-row .btn-outline,.promo-row .btn-ghost{grid-row:2}
+  .money-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .day-bar{grid-template-columns:44px 1fr 66px}
+  .panel-head{flex-wrap:wrap;gap:8px}
+  .panel-head h2{font-size:16px}
+  .ph-tools{width:100%;justify-content:space-between}
+  .cust-row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+  .cust-num{text-align:start}
+  .tb-right{gap:8px}
+  .user-chip{max-width:150px}
+  .modal-card{padding:18px}
+  .modal-card.wide,.modal-card.narrow{max-width:100%}
+}
